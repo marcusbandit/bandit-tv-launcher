@@ -188,6 +188,9 @@ class _About extends StatefulWidget
 
 class _AboutState extends State<_About>
 {
+  /// A personal note, kept out of the source and put in by scripts/build.sh
+  static const String _message = String.fromEnvironment("MESSAGE");
+
   final Future<PackageInfo> _info = PackageInfo.fromPlatform();
 
   @override
@@ -202,6 +205,10 @@ class _AboutState extends State<_About>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (_message.isNotEmpty) ...const [
+                  Text(_message, style: TextStyle(fontSize: 24, height: 1.4, color: Colors.white)),
+                  SizedBox(height: 32),
+                ],
                 Row(
                   children: [
                     Image.asset("assets/logo.png", height: 72, cacheHeight: 144),

@@ -228,6 +228,14 @@ public class MainActivity extends FlutterActivity
             ApplicationInfo info = packageManager.getApplicationInfo(packageName, 0);
             Drawable drawable = info.loadBanner(packageManager);
 
+            // Some apps, the TV settings among them on many boxes, set the banner on the activity only
+            if (drawable == null) {
+                Intent launch = packageManager.getLeanbackLaunchIntentForPackage(packageName);
+                if (launch != null) {
+                    drawable = packageManager.getActivityBanner(launch);
+                }
+            }
+
             if (drawable != null) {
                 imageBytes = drawableToByteArray(drawable);
             }

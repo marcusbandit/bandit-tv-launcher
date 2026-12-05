@@ -24,7 +24,6 @@ import 'package:flauncher/widgets/focus_keyboard_listener.dart';
 import 'package:flauncher/widgets/tile_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tuple/tuple.dart';
 
@@ -171,9 +170,6 @@ class _AppCardState extends State<AppCard> {
     }
     if (app.isTvInput) {
       return _labelTile(Axis.horizontal, Icons.live_tv, app.name);
-    }
-    if (app.packageName == "com.android.tv.settings") {
-      return _labelTile(Axis.vertical, Icons.tv, AppLocalizations.of(context)!.tvSettings);
     }
 
     return FutureBuilder(

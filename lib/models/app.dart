@@ -34,6 +34,10 @@ class App
   /// A device on an HDMI port rather than an installed app. Matches TvInputs.java.
   bool get isTvInput => packageName.startsWith("tvinput:");
 
+  /// SmartTube plays YouTube without ads and skips sponsors, so it stands in for YouTube
+  static const Set<String> smartTube = {"org.smarttube.stable", "org.smarttube.beta"};
+  static const String youTube = "com.google.android.youtube.tv";
+
   /// Artwork the launcher brings itself, since a device on an HDMI port has none.
   String? get artwork => isTvInput && name.toLowerCase().contains("yousee") ? "assets/yousee.png" : null;
 

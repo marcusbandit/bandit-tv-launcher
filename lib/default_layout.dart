@@ -14,7 +14,9 @@ class DefaultLayout
     "dk.dr.tvplayer",
     "dk.tv2.tv2playtv",
     "com.viaplay.android",
-    "com.google.android.youtube.tv",
+    "org.smarttube.stable",
+    "org.smarttube.beta",
+    App.youTube,
     "com.amazon.amazonvideo.livingroom",
     "com.skyshowtime.skyshowtime.google",
     "com.apple.atve.androidtv.appletv",
@@ -25,6 +27,7 @@ class DefaultLayout
     "com.sony.dtv.tvx",
     "com.sony.dtv.osat.album",
     "com.sony.dtv.osat.video",
+    "com.phlox.tvwebbrowser",
     "com.android.tv.settings",
   ];
 
@@ -38,6 +41,9 @@ class DefaultLayout
 
   factory DefaultLayout.of(Iterable<App> applications) {
     List<App> available = applications.where((app) => app.available).toList();
+    if (available.any((app) => App.smartTube.contains(app.packageName))) {
+      available.removeWhere((app) => app.packageName == App.youTube);
+    }
     List<App> pick(List<String> packageNames) => [
       for (String packageName in packageNames)
         ...available.where((app) => app.packageName == packageName)

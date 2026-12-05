@@ -42,6 +42,7 @@ class _DateTimeWidgetState extends State<DateTimeWidget> {
   late DateFormat _dateFormat;
   late DateTime   _now;
   late Timer      _timer;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
@@ -49,11 +50,21 @@ class _DateTimeWidgetState extends State<DateTimeWidget> {
 
     _dateFormat = DateFormat(widget._dateTimeFormatString, Platform.localeName);
     _now = DateTime.now();
-    _timer = Timer.periodic(widget.updateInterval ?? const Duration(seconds: 1), (_) => _refreshTime());
+    _startTimer();
+    // After hours in standby the timer can stop for good, which left the clock showing an old time
+    _lifecycle = AppLifecycleListener(onResume: () {
+      _timer.cancel();
+      _refreshTime();
+      _startTimer();
+    });
   }
+
+  void _startTimer() =>
+      _timer = Timer.periodic(widget.updateInterval ?? const Duration(seconds: 1), (_) => _refreshTime());
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _timer.cancel();
     super.dispose();
   }

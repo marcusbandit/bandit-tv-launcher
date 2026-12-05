@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 /// Whether the sun is up in Denmark.
 class Daylight extends ChangeNotifier
@@ -15,13 +15,17 @@ class Daylight extends ChangeNotifier
   bool get isDay => _isDay;
 
   Daylight() {
-    Timer.periodic(const Duration(minutes: 1), (_) {
-      bool isDay = isDayAt(DateTime.now());
-      if (isDay != _isDay) {
-        _isDay = isDay;
-        notifyListeners();
-      }
-    });
+    Timer.periodic(const Duration(minutes: 1), (_) => _check());
+    // The timer stands still while the TV sleeps
+    AppLifecycleListener(onResume: _check);
+  }
+
+  void _check() {
+    bool isDay = isDayAt(DateTime.now());
+    if (isDay != _isDay) {
+      _isDay = isDay;
+      notifyListeners();
+    }
   }
 
   @visibleForTesting

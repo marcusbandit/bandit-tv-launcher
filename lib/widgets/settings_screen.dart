@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flauncher/gradients.dart';
@@ -195,7 +196,7 @@ class _AboutState extends State<_About>
 
   static Future<String> _readMessage() async {
     File file = File("${(await getExternalStorageDirectory())?.path}/message.txt");
-    return await file.exists() ? (await file.readAsString()).trim() : "";
+    return await file.exists() ? utf8.decode(await file.readAsBytes(), allowMalformed: true).trim() : "";
   }
 
   final Future<PackageInfo> _info = PackageInfo.fromPlatform();

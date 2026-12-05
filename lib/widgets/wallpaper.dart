@@ -16,10 +16,15 @@ class Wallpaper extends StatelessWidget
     builder: (context, service, _) => SizedBox.expand(
       child: service.wallpaper != null
           ? Image(image: service.wallpaper!, fit: BoxFit.cover)
-          : AnimatedContainer(
-              duration: const Duration(seconds: 1),
-              decoration: BoxDecoration(gradient: (service.gradient ?? _followingTheSun(context)).gradient),
-            ),
+          : _gradient(service.gradient ?? _followingTheSun(context)),
+    ),
+  );
+
+  Widget _gradient(FLauncherGradient gradient) => AnimatedSwitcher(
+    duration: const Duration(seconds: 1),
+    child: SizedBox.expand(
+      key: ValueKey(gradient.uuid),
+      child: DecoratedBox(decoration: BoxDecoration(gradient: gradient.gradient)),
     ),
   );
 }

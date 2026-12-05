@@ -39,7 +39,7 @@ class Introduction extends StatefulWidget
 
   static Future<void> show(BuildContext context) => showDialog(
       context: context,
-      barrierColor: Theme.of(context).colorScheme.surface,
+      barrierColor: Colors.transparent,
       builder: (_) => const Introduction()
   );
 
@@ -73,9 +73,9 @@ class _IntroductionState extends State<Introduction>
           setState(() => _page = 0);
         }
       },
-      child: Center(
-        child: Material(
-          type: MaterialType.transparency,
+      child: Material(
+        color: Theme.of(context).colorScheme.surface,
+        child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

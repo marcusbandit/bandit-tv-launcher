@@ -23,7 +23,7 @@
     "showClock": "Vis ur",
     "showDate": "Vis dato",
     "showIntroduction": "Vejledning",
-    "textAboutDialog": "Bandit TV Launcher er baseret på FLauncher, som er open source.\nKildekoden til FLauncher findes på {repoUrl}.\n\nGrafik til FLauncher: Logo af Katie (@fureturoe), design af @FXCostanzo.",
+    "textAboutDialog": "Bandit TV Launcher er baseret på FLauncher, som er open source.\nKildekoden til FLauncher findes på {repoUrl}.",
     "@textAboutDialog": {
         "placeholders": {
             "repoUrl": {

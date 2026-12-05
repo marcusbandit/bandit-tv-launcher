@@ -48,13 +48,14 @@ class _MenuRowState extends State<MenuRow> {
 
   @override
   Widget build(BuildContext context) {
-    Color foreground = _focused ? Palette.ink : Colors.white;
+    ColorScheme colors = Theme.of(context).colorScheme;
+    Color foreground = _focused ? colors.onPrimary : colors.onSurface;
 
     return Focus(
       canRequestFocus: false,
       onKeyEvent: ignoreHeldOk,
       child: Material(
-        color: _focused ? Colors.white : Colors.transparent,
+        color: _focused ? colors.primary : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -102,7 +103,7 @@ class _Toggle extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         alignment: value ? Alignment.centerRight : Alignment.centerLeft,
         decoration: BoxDecoration(
-          color: value ? Palette.pink : const Color(0xFF8A7FA6),
+          color: value ? Palette.pink : Theme.of(context).colorScheme.outline,
           borderRadius: BorderRadius.circular(14),
         ),
         child: const DecoratedBox(

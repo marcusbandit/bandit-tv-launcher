@@ -22,7 +22,7 @@
     "showClock": "Show clock",
     "showDate": "Show date",
     "showIntroduction": "How it works",
-    "textAboutDialog": "Bandit TV Launcher is based on FLauncher, which is open source.\nFLauncher source code is available at {repoUrl}.\n\nFLauncher artwork: Logo by Katie (@fureturoe), design by @FXCostanzo.",
+    "textAboutDialog": "Bandit TV Launcher is based on FLauncher, which is open source.\nFLauncher source code is available at {repoUrl}.",
     "@textAboutDialog": {
         "placeholders": {
             "repoUrl": {

@@ -29,6 +29,15 @@ class FLauncherGradient {
 }
 
 mixin FLauncherGradients {
+  static final nightfall = FLauncherGradient(
+    "4b7c1f0e-93d5-4c58-8a3e-6d2f8e1b7a90",
+    "Nightfall",
+    const LinearGradient(
+      colors: [Color(0xFF3A1A3C), Color(0xFF1A1129), Color(0xFF0B0812)],
+      stops: [0, 0.45, 1],
+      transform: GradientRotation(2.3),
+    ),
+  );
   static final greatWhale = FLauncherGradient(
     "8bbdc190-ff6c-496e-8033-3c217e78da36",
     "Great Whale",
@@ -84,7 +93,13 @@ mixin FLauncherGradients {
     ),
   );
 
+  static const Gradient dayAndNight = LinearGradient(
+    colors: [Color(0xFFFFC796), Color(0xFFFF6B95), Color(0xFF3A1A3C), Color(0xFF0B0812)],
+    stops: [0, 0.5, 0.5, 1],
+  );
+
   static List<FLauncherGradient> get all => [
+        nightfall,
         greatWhale,
         viciousStance,
         teenNotebook,

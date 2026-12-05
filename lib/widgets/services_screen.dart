@@ -1,7 +1,6 @@
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/default_layout.dart';
 import 'package:flauncher/models/app.dart';
-import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/app_image.dart';
@@ -72,6 +71,7 @@ class _ServicesScreenState extends State<ServicesScreen>
   @override
   Widget build(BuildContext context) {
     AppLocalizations localizations = AppLocalizations.of(context)!;
+    ColorScheme colors = Theme.of(context).colorScheme;
 
     return FocusTraversalGroup(
       policy: RowByRowTraversalPolicy(),
@@ -122,9 +122,9 @@ class _ServicesScreenState extends State<ServicesScreen>
                           textStyle: Theme.of(context).textTheme.titleLarge,
                         ).copyWith(
                           backgroundColor: WidgetStateProperty.resolveWith(
-                              (states) => states.contains(WidgetState.focused) ? Colors.white : Palette.plum),
+                              (states) => states.contains(WidgetState.focused) ? colors.primary : colors.surface),
                           foregroundColor: WidgetStateProperty.resolveWith(
-                              (states) => states.contains(WidgetState.focused) ? Palette.ink : Colors.white),
+                              (states) => states.contains(WidgetState.focused) ? colors.onPrimary : colors.onSurface),
                         ),
                         onPressed: () => Navigator.of(context).pop(),
                         child: Text(localizations.introDone),

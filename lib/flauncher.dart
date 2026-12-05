@@ -18,7 +18,6 @@
 
 
 import 'package:flauncher/custom_traversal_policy.dart';
-import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/update_service.dart';
@@ -46,7 +45,7 @@ class FLauncher extends StatelessWidget {
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
       builder: (context, aside, home) => ColoredBox(
-        color: Palette.plum,
+        color: Theme.of(context).colorScheme.surface,
         child: Transform(
           alignment: Alignment.centerLeft,
           transform: Matrix4.translationValues(SettingsScreen.margin * aside, 0, 0)

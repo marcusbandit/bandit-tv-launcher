@@ -1,7 +1,7 @@
 name: flauncher
-description: Flutter-based Android TV launcher.
+description: Android TV home screen, forked from FLauncher.
 
-version: 2024.11.001+15
+version: 1.0.1+2
 
 environment:
   sdk: ">=3.4.3"
@@ -33,6 +33,7 @@ dev_dependencies:
   build_runner: ^2.3.3
   flutter_lints: ^5.0.0
   mockito: ^5.3.2
+  sqlite3: any
   drift_dev: ^2.5.2
   network_image_mock: ^2.1.1
   transparent_image: ^2.0.1

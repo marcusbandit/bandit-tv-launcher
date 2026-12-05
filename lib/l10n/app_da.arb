@@ -1,0 +1,113 @@
+{
+    "@@locale": "da",
+    "aboutFlauncher": "Om Bandit TV Launcher",
+    "addCategory": "Tilføj kategori",
+    "addSection": "Tilføj sektion",
+    "alphabetical": "Alfabetisk",
+    "appCardHighlightAnimation": "Animation ved markering",
+    "appInfo": "App-info",
+    "appKeyClick": "Kliklyd ved tastetryk",
+    "applications": "Apps",
+    "autoHideAppBar": "Skjul statuslinje automatisk",
+    "backButtonAction": "Handling for Tilbage-knap",
+    "category": "Kategori",
+    "categories": "Kategorier",
+    "columnCount": "Antal kolonner",
+    "date": "Dato",
+    "dateAndTimeFormat": "Dato- og tidsformat",
+    "delete": "Slet",
+    "dialogOptionBackButtonActionDoNothing": "Gør ingenting",
+    "dialogOptionBackButtonActionShowScreensaver": "Vis pauseskærm",
+    "dialogOptionBackButtonActionShowClock": "Vis ur",
+    "dialogTextNoFileExplorer": "Installer en filhåndtering for at vælge et billede.",
+    "dialogTitleBackButtonAction": "Vælg handling for Tilbage-knap",
+    "disambiguateCategoryTitle": "{title} (Kategori)",
+    "@disambiguateCategoryTitle": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "formattedDate": "Formateret dato: {dateString}",
+    "@formattedDate": {
+        "placeholders": {
+            "dateString": {
+                "type": "String"
+            }
+        }
+    },
+    "formattedTime": "Formateret tid: {timeString}",
+    "@formattedTime": {
+        "placeholders": {
+            "timeString": {
+                "type": "String"
+            }
+        }
+    },
+    "gradient": "Farveovergang",
+    "grid": "Gitter",
+    "height": "Højde",
+    "hide": "Skjul",
+    "hiddenApplications": "Skjulte apps",
+    "introDone": "Færdig",
+    "introNext": "Næste",
+    "introTitleHold": "Hold OK inde for at flytte eller skjule",
+    "introTitleHome": "Alle dine film- og TV-apps samlet ét sted",
+    "launcherSections": "Sektioner",
+    "layout": "Layout",
+    "loading": "Indlæser",
+    "manual": "Manuel",
+    "modifySection": "Rediger sektion",
+    "mustNotBeEmpty": "Må ikke være tom",
+    "name": "Navn",
+    "newSection": "Ny sektion",
+    "noDateFormatSpecified": "Intet datoformat valgt",
+    "noTimeFormatSpecified": "Intet tidsformat valgt",
+    "nonTvApplications": "Andre apps",
+    "open": "Åbn",
+    "orSelectFormatSpecifiers": "Eller vælg formatkoder",
+    "picture": "Billede",
+    "removeFrom": "Fjern fra {name}",
+    "@removeFrom": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "renameCategory": "Omdøb kategori",
+    "reorder": "Flyt",
+    "row": "Række",
+    "rowHeight": "Rækkehøjde",
+    "save": "Gem",
+    "sectionMain": "TV og film",
+    "sectionMore": "Mere",
+    "spacer": "Mellemrum",
+    "spacerMaxHeightRequirement": "Skal være større end 0 og højst 500",
+    "statusBar": "Statuslinje",
+    "settings": "Indstillinger",
+    "show": "Vis",
+    "showCategoryTitles": "Vis kategorinavne",
+    "showIntroduction": "Vis introduktion",
+    "sort": "Sortering",
+    "systemSettings": "Systemindstillinger",
+    "textAboutDialog": "Bandit TV Launcher er baseret på FLauncher, som er open source.\nKildekoden til FLauncher findes på {repoUrl}.\n\nGrafik til FLauncher: Logo af Katie (@fureturoe), design af @FXCostanzo.",
+    "@textAboutDialog": {
+        "placeholders": {
+            "repoUrl": {
+                "type": "String"
+            }
+        }
+    },
+    "textEmptyCategory": "Denne kategori er tom.",
+    "time": "Tid",
+    "titleStatusBarSettingsPage": "Vælg hvad der skal vises i statuslinjen",
+    "tvApplications": "TV-apps",
+    "type": "Type",
+    "typeInTheDateFormat": "Indtast datoformat",
+    "typeInTheHourFormat": "Indtast tidsformat",
+    "uninstall": "Afinstaller",
+    "wallpaper": "Baggrund",
+    "withEllipsisAddTo": "Tilføj til..."
+}

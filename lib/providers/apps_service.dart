@@ -18,15 +18,20 @@
 
 import 'dart:async';
 import 'dart:collection';
+import 'dart:math';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:collection/collection.dart' as collection;
 
 import 'package:drift/drift.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
 import 'package:flutter/foundation.dart' hide Category;
+import 'package:flutter/widgets.dart' show basicLocaleListResolution;
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:tuple/tuple.dart';
 
 import '../models/app.dart';
+import '../default_layout.dart';
 import '../models/category.dart';
 
 class AppsService extends ChangeNotifier
@@ -66,16 +71,24 @@ class AppsService extends ChangeNotifier
           Map<dynamic, dynamic> applicationInfo = event['activityInfo'];
           await _database.persistApps([_buildAppCompanion(applicationInfo)]);
 
-          App application = App.fromSystem(applicationInfo);
-          _applications[application.packageName] = application;
+          await _putApplication(App.fromSystem(applicationInfo), isNew: event["action"] == "PACKAGE_ADDED");
+          break;
+        case "PACKAGE_UNAVAILABLE":
+          App? application = _applications[event['packageName']];
+
+          if (application != null) {
+            application.available = false;
+            for (Category category in _categoriesById.values) {
+              category.applications.remove(application);
+            }
+          }
           break;
         case "PACKAGES_AVAILABLE":
           List<dynamic> applicationsInfo = event["activitiesInfo"];
           await _database.persistApps((applicationsInfo).map(_buildAppCompanion));
 
           for (Map<dynamic, dynamic> applicationInfo in applicationsInfo) {
-            App application = App.fromSystem(applicationInfo);
-            _applications[application.packageName] = application;
+            await _putApplication(App.fromSystem(applicationInfo));
           }
           break;
         case "PACKAGE_REMOVED":
@@ -102,6 +115,41 @@ class AppsService extends ChangeNotifier
     notifyListeners();
   }
 
+  /// Takes over the place of the application already known under that package name. A new one
+  /// goes last in the first section, so it can be found right after it was installed.
+  Future<void> _putApplication(App application, {bool isNew = false}) async {
+    App? previous = _applications[application.packageName];
+    _applications[application.packageName] = application;
+
+    if (previous != null) {
+      application.hidden = previous.hidden;
+      application.sideloaded = previous.sideloaded;
+      application.action = previous.action;
+      application.categoryOrders.addAll(previous.categoryOrders);
+
+      for (int categoryId in application.categoryOrders.keys) {
+        Category? category = _categoriesById[categoryId];
+        if (category != null && !application.hidden) {
+          int index = category.applications.indexOf(previous);
+          if (index >= 0) {
+            category.applications[index] = application;
+          }
+          else {
+            category.applications.add(application);
+            sortCategory(category);
+          }
+        }
+      }
+    }
+    else if (isNew) {
+      Category? first = _launcherSections.whereType<Category>().firstOrNull;
+      if (first != null) {
+        await addToCategory(application, first, shouldNotifyListeners: false);
+        sortCategory(first);
+      }
+    }
+  }
+
   AppsCompanion _buildAppCompanion(dynamic data) {
     String? version = data["version"];
     if (version == null) {
@@ -116,31 +164,28 @@ class AppsService extends ChangeNotifier
       );
   }
 
-  Future<void> _initDefaultCategories() {
-    final tvApplications = _applications.values.where((application) => application.sideloaded == false);
-    final nonTvApplications = _applications.values.where((application) => application.sideloaded == true);
+  Future<void> _initDefaultCategories() async {
+    AppLocalizations localizations = lookupAppLocalizations(basicLocaleListResolution(
+        PlatformDispatcher.instance.locales, AppLocalizations.supportedLocales));
+    DefaultLayout layout = DefaultLayout.of(_applications.values);
 
-    return _database.transaction(() async {
-      if (tvApplications.isNotEmpty) {
-        int categoryId = await addCategory("TV Applications",
-            type: CategoryType.grid, shouldNotifyListeners: false
-        );
-
-        Category tvAppsCategory = _categoriesById[categoryId]!;
-        for (final app in tvApplications) {
-          await addToCategory(app, tvAppsCategory, shouldNotifyListeners: false);
-        }
+    await _database.transaction(() async {
+      if (layout.main.isNotEmpty) {
+        await _addDefaultCategory(localizations.sectionMain, layout.main, CategoryType.grid);
       }
-      if (nonTvApplications.isNotEmpty) {
-        int categoryId = await addCategory("Non-TV Applications",
-          shouldNotifyListeners: false,
-        );
-        Category nonTvAppsCategory = _categoriesById[categoryId]!;
-        for (final app in nonTvApplications) {
-          await addToCategory(app, nonTvAppsCategory, shouldNotifyListeners: false);
-        }
+      if (layout.more.isNotEmpty) {
+        await _addDefaultCategory(localizations.sectionMore, layout.more, CategoryType.row);
       }
     });
+  }
+
+  Future<void> _addDefaultCategory(String name, List<App> applications, CategoryType type) async {
+    int categoryId = await addCategory(name,
+        type: type, columnsCount: DefaultLayout.columnsCount, shouldNotifyListeners: false);
+
+    for (App application in applications) {
+      await addToCategory(application, _categoriesById[categoryId]!, shouldNotifyListeners: false);
+    }
   }
 
   Future<void> _refreshState({bool shouldNotifyListeners = true}) async {
@@ -202,7 +247,9 @@ class AppsService extends ChangeNotifier
         }
       }
 
-      if (appsCategories.isNotEmpty && !application.hidden) {
+      application.available = applicationFromSystem != null || application.isTvInput;
+
+      if (appsCategories.isNotEmpty) {
         Iterable<AppCategory> currentApplicationCategories = appsCategories
             .where((appCategory) => appCategory.appPackageName == application.packageName);
 
@@ -210,7 +257,9 @@ class AppsService extends ChangeNotifier
           if (_categoriesById.containsKey(appCategory.categoryId)) {
             Category category = _categoriesById[appCategory.categoryId]!;
             application.categoryOrders[category.id] = appCategory.order;
-            category.applications.add(application);
+            if (application.available && !application.hidden) {
+              category.applications.add(application);
+            }
           }
         }
       }
@@ -331,6 +380,9 @@ class AppsService extends ChangeNotifier
     notifyListeners();
   }
 
+  int _nextSectionOrder() =>
+      _launcherSections.fold(-1, (highest, section) => max(highest, section.order)) + 1;
+
   Future<int> addCategory(String categoryName, {
     CategorySort sort = Category.Sort,
     CategoryType type = Category.Type,
@@ -338,21 +390,19 @@ class AppsService extends ChangeNotifier
     int rowHeight = Category.RowHeight,
     bool shouldNotifyListeners = true
   }) async {
-    List<CategoriesCompanion> orderedCategories = [];
-    int categoryOrder = 1, newCategoryId = -1;
-    for (Category category in _categoriesById.values) {
-      orderedCategories.add(CategoriesCompanion(id: Value(category.id), order: Value(categoryOrder++)));
-    }
+    int newCategoryId = -1;
+    int order = _nextSectionOrder();
 
     try {
-      newCategoryId = await _database.transaction(() async {
-        int newCategoryId = await _database.insertCategory(CategoriesCompanion.insert(name: categoryName, order: 0));
-        await _database.updateCategories(orderedCategories);
+      newCategoryId = await _database.insertCategory(CategoriesCompanion.insert(
+          name: categoryName,
+          sort: Value(sort),
+          type: Value(type),
+          columnsCount: Value(columnsCount),
+          rowHeight: Value(rowHeight),
+          order: order
+      ));
 
-        return newCategoryId;
-      });
-
-      Map<int, Category> newCategories = Map();
       Category newCategory = Category(
           id: newCategoryId,
           name: categoryName,
@@ -360,17 +410,10 @@ class AppsService extends ChangeNotifier
           type: type,
           columnsCount: columnsCount,
           rowHeight: rowHeight,
-          order: 0
+          order: order
       );
-      newCategories[newCategoryId] = newCategory;
 
-      categoryOrder = 1;
-      for (Category category in _categoriesById.values) {
-        newCategories[category.id] = category;
-        category.order = categoryOrder++;
-      }
-
-      _categoriesById = newCategories;
+      _categoriesById[newCategoryId] = newCategory;
       _launcherSections.add(newCategory);
 
       if (shouldNotifyListeners) {
@@ -423,7 +466,7 @@ class AppsService extends ChangeNotifier
 
   Future<void> addSpacer(int height) async
   {
-    int order = launcherSections.length;
+    int order = _nextSectionOrder();
     int spacerId = await _database.insertSpacer(
         LauncherSpacersCompanion.insert(height: height, order: order)
     );
@@ -484,6 +527,7 @@ class AppsService extends ChangeNotifier
     List<LauncherSpacersCompanion> orderedSpacers = [];
     for (int i = 0; i < newSectionsList.length; ++i) {
       LauncherSection section = newSectionsList[i];
+      section.order = i;
 
       if (section is Category) {
         orderedCategories.add(CategoriesCompanion(id: Value(section.id), order: Value(i)));

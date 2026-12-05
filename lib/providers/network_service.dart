@@ -77,6 +77,7 @@ class NetworkService extends ChangeNotifier
         .then((map) {
           if (map.isNotEmpty) {
             _getNetworkInformation(map);
+            notifyListeners();
           }
         });
   }
@@ -98,7 +99,11 @@ class NetworkService extends ChangeNotifier
 
   void _getNetworkInformation(Map<String, dynamic> map)
   {
-    int networkTypeInt = map["networkType"];
+    int? networkTypeInt = map["networkType"];
+    if (networkTypeInt == null) {
+      return;
+    }
+
     _hasInternetAccess = map["internetAccess"];
     _networkType = NetworkType.values[networkTypeInt];
 

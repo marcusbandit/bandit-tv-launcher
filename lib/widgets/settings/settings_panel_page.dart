@@ -31,6 +31,7 @@ import 'package:provider/provider.dart';
 import 'package:tuple/tuple.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+import '../introduction.dart';
 import '../rounded_switch_list_tile.dart';
 import 'back_button_actions.dart';
 
@@ -145,6 +146,16 @@ class SettingsPanelPage extends StatelessWidget {
                       secondary: Icon(Icons.abc)
                   ),
                   const Divider(),
+                  TextButton(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.waving_hand_outlined),
+                        Container(width: 8),
+                        Text(localizations.showIntroduction, style: Theme.of(context).textTheme.bodyMedium),
+                      ],
+                    ),
+                    onPressed: () => Introduction.show(context),
+                  ),
                   TextButton(
                     child: Row(
                       children: [

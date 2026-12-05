@@ -74,6 +74,12 @@ public class LauncherAppsEventStreamHandler implements EventChannel.StreamHandle
                         "action", "PACKAGE_CHANGED",
                         "activityInfo", application));
             }
+            else {
+                // Disabled, so it can no longer be opened
+                _eventSink.success(Map.of(
+                        "action", "PACKAGE_UNAVAILABLE",
+                        "packageName", packageName));
+            }
         }
 
         @Override

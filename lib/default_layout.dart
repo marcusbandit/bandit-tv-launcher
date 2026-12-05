@@ -1,0 +1,45 @@
+import 'models/app.dart';
+
+/// What goes on the home screen the first time it opens: the box and the streaming apps as large
+/// tiles, then the few other things worth a button. Everything else stays under Applications in
+/// the settings.
+class DefaultLayout
+{
+  static const int columnsCount = 4;
+
+  static const List<String> _main = [
+    "com.netflix.ninja",
+    "com.wbd.hbomax",
+    "com.disney.disneyplus",
+    "dk.dr.tvplayer",
+    "dk.tv2.tv2playtv",
+    "com.viaplay.android",
+    "com.google.android.youtube.tv",
+    "com.amazon.amazonvideo.livingroom",
+  ];
+
+  static const List<String> _more = [
+    "com.sony.dtv.tvx",
+    "com.sony.dtv.osat.album",
+    "com.sony.dtv.osat.video",
+    "com.android.tv.settings",
+  ];
+
+  final List<App> main;
+  final List<App> more;
+
+  DefaultLayout._(this.main, this.more);
+
+  factory DefaultLayout.of(Iterable<App> applications) {
+    List<App> available = applications.where((app) => app.available).toList();
+    List<App> pick(List<String> packageNames) => [
+      for (String packageName in packageNames)
+        ...available.where((app) => app.packageName == packageName)
+    ];
+
+    return DefaultLayout._(
+        [...available.where((app) => app.isTvInput), ...pick(_main)],
+        pick(_more)
+    );
+  }
+}

@@ -34,6 +34,8 @@ import 'flauncher_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // A TV has no touch screen, so the selected tile is marked from the first frame
+  FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
   initializeDateFormatting();
 
   final sharedPreferences = await SharedPreferences.getInstance();

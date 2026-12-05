@@ -178,6 +178,8 @@ public class MainActivity extends FlutterActivity
             }
         }
 
+        applications.addAll(TvInputs.list(this));
+
         return applications;
     }
 
@@ -234,6 +236,11 @@ public class MainActivity extends FlutterActivity
     }
 
     private boolean applicationExists(String packageName) {
+        // A box that is switched off leaves the input list, but its tile stays
+        if (packageName.startsWith(TvInputs.PREFIX)) {
+            return true;
+        }
+
         int flags;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -296,6 +303,10 @@ public class MainActivity extends FlutterActivity
     }
 
     private boolean launchApp(String packageName) {
+        if (packageName.startsWith(TvInputs.PREFIX)) {
+            return tryStartActivity(TvInputs.intent(packageName));
+        }
+
         PackageManager packageManager = getPackageManager();
         Intent intent = packageManager.getLeanbackLaunchIntentForPackage(packageName);
 

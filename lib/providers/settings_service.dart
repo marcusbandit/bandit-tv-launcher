@@ -25,6 +25,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _appHighlightAnimationEnabledKey = "app_highlight_animation_enabled";
 const _appKeyClickEnabledKey = "app_key_click_enabled";
 const _autoHideAppBar = "auto_hide_app_bar";
+const _introductionSeenKey = "introduction_seen";
 const _gradientUuidKey = "gradient_uuid";
 const _backButtonAction = "back_button_action";
 const _dateFormat = "date_format";
@@ -34,7 +35,7 @@ const _showTimeInStatusBar = "show_time_in_status_bar";
 const _timeFormat = "time_format";
 
 class SettingsService extends ChangeNotifier {
-  static final defaultDateFormat = "EEEE d";
+  static final defaultDateFormat = "EEEE d. MMMM";
   static final defaultTimeFormat = "H:mm";
   final SharedPreferences _sharedPreferences;
 
@@ -45,7 +46,9 @@ class SettingsService extends ChangeNotifier {
 
   bool get autoHideAppBarEnabled => _sharedPreferences.getBool(_autoHideAppBar) ?? false;
 
-  bool get showCategoryTitles => _sharedPreferences.getBool(_showCategoryTitles) ?? true;
+  bool get introductionSeen => _sharedPreferences.getBool(_introductionSeenKey) ?? false;
+
+  bool get showCategoryTitles => _sharedPreferences.getBool(_showCategoryTitles) ?? false;
 
   bool get showDateInStatusBar => _sharedPreferences.getBool(_showDateInStatusBar) ?? true;
 
@@ -96,6 +99,10 @@ class SettingsService extends ChangeNotifier {
       _sharedPreferences.setString(_timeFormat, timeFormatString)
     ]);
     notifyListeners();
+  }
+
+  Future<void> setIntroductionSeen() async {
+    return set(_introductionSeenKey, true);
   }
 
   Future<void> setShowCategoryTitles(bool show) async {

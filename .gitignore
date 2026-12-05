@@ -48,3 +48,11 @@ app.*.map.json
 android/app/google-services.json
 android/app/upload-keystore.jks
 coverage/
+
+# Local
+captures/
+.env*
+*.local.*
+*.jks
+*.keystore
+*.db

@@ -170,6 +170,10 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
   );
 
   Future<Tuple2<AppImageType, ImageProvider>> _loadAppBannerOrIcon(AppsService service) async {
+    if (widget.application.isTvInput) {
+      return Tuple2(AppImageType.Icon, MemoryImage(Uint8List(0)));
+    }
+
     Uint8List bytes = Uint8List(0);
 
     bytes = await service.getAppBanner(widget.application.packageName);
@@ -186,6 +190,10 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
   Widget _appImage()
   {
     App app = widget.application;
+
+    if (app.isTvInput) {
+      return _tvInputImage(app);
+    }
 
     return FutureBuilder(
       future: _appImageLoadFuture,
@@ -239,21 +247,31 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
           );
         }
         else {
-          return const Padding(
-            padding: EdgeInsets.all(8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 0, width: 16),
-                Text("Loading")
-              ],
-            ),
-          );
+          return const SizedBox.expand();
         }
       }
     );
   }
+
+  Widget _tvInputImage(App app) => Ink(
+    color: const Color(0xFF2B1B4D),
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.live_tv, size: 36, color: Colors.white),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            app.name,
+            style: Theme.of(context).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w600),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+          ),
+        ),
+      ],
+    ),
+  );
 
   void _focusHighlightModeChanged(FocusHighlightMode mode)
   {

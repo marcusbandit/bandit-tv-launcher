@@ -16,7 +16,6 @@ import androidx.annotation.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class NetworkUtils
 {
@@ -81,30 +80,15 @@ public class NetworkUtils
     public static Map<String, Object> getNetworkInformation(Context context, Network network)
     {
         Map<String, Object> map = null;
-        int wirelessNetworkSignalLevel = 0;
 
         ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(network);
 
         if (capabilities != null) {
             map = getNetworkCapabilitiesInformation(context, capabilities);
-
-            if (Objects.equals(map.get(KEY_NETWORK_TYPE), NETWORK_TYPE_WIFI)) {
-                WifiManager wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-                wirelessNetworkSignalLevel = getWifiSignalLevel(wifiManager.getConnectionInfo());
-            }
         }
 
-        if (map != null) {
-            map = new HashMap<>(map);
-        }
-        else {
-            map = new HashMap<>();
-        }
-
-        map.put(KEY_WIRELESS_SIGNAL_LEVEL, wirelessNetworkSignalLevel);
-
-        return map;
+        return map != null ? map : new HashMap<>();
     }
 
     public static Map<String, Object> getNetworkInformation(Context context, @Nullable NetworkInfo networkInfo)
@@ -143,7 +127,7 @@ public class NetworkUtils
 
     public static int getWifiSignalLevel(WifiInfo wifiInfo)
     {
-        final int SIGNAL_LEVELS = 4;
+        final int SIGNAL_LEVELS = 5;
         int rssi = wifiInfo.getRssi();
 
         return calculateSignalLevel(rssi, SIGNAL_LEVELS);

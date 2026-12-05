@@ -1,5 +1,5 @@
 {
-    "aboutFlauncher": "About FLauncher",
+    "aboutFlauncher": "About Bandit TV Launcher",
     "addCategory": "Add category",
     "addSection": "Add section",
     "alphabetical": "Alphabetical",
@@ -49,6 +49,10 @@
     "height": "Height",
     "hide": "Hide",
     "hiddenApplications": "Hidden applications",
+    "introDone": "Done",
+    "introNext": "Next",
+    "introTitleHold": "Hold OK to move or hide a tile",
+    "introTitleHome": "All film and TV apps in one place",
     "launcherSections": "Sections",
     "layout": "Layout",
     "loading": "Loading",
@@ -74,15 +78,18 @@
     "row": "Row",
     "rowHeight": "Row height",
     "save": "Save",
+    "sectionMain": "TV and film",
+    "sectionMore": "More",
     "spacer": "Spacer",
     "spacerMaxHeightRequirement": "Must be greater than 0 and less than or equal to 500",
     "statusBar": "Status bar",
     "settings": "Settings",
     "show": "Show",
     "showCategoryTitles": "Show category titles",
+    "showIntroduction": "Show introduction",
     "sort": "Sort",
     "systemSettings": "System settings",
-    "textAboutDialog": "FLauncher is an open-source alternative launcher for Android TV.\nSource code available at {repoUrl}.\n\nLogo by Katie (@fureturoe), design by @FXCostanzo.",
+    "textAboutDialog": "Bandit TV Launcher is based on FLauncher, which is open source.\nFLauncher source code is available at {repoUrl}.\n\nFLauncher artwork: Logo by Katie (@fureturoe), design by @FXCostanzo.",
     "@textAboutDialog": {
         "placeholders": {
             "repoUrl": {

@@ -28,6 +28,12 @@ class App
 
   bool sideloaded;
 
+  /// False while the app is installed but disabled, so it keeps its place without a tile.
+  bool available = true;
+
+  /// A device on an HDMI port rather than an installed app. Matches TvInputs.java.
+  bool get isTvInput => packageName.startsWith("tvinput:");
+
   Map<int, int> categoryOrders;
 
   String? action;

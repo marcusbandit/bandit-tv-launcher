@@ -39,14 +39,16 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.0'
 }
 
-def secretProperties = new Properties()
-secretProperties.setProperty("signing_keystore_password", "${System.getenv('FLAUNCHER_KEYSTORE_PASSWORD')}")
-secretProperties.setProperty("signing_key_password", "${System.getenv('FLAUNCHER_SIGNING_KEY_PASSWORD')}")
-secretProperties.setProperty("signing_key_alias", "${System.getenv('FLAUNCHER_SIGNING_KEY_ALIAS')}")
+// The signing key lives on the machine, never in the repo. scripts/setup-local.sh makes one.
+def signing = new Properties()
+def signingFile = new File(System.getProperty('user.home'), '.config/bandit-tv-launcher/signing.properties')
+if (signingFile.exists()) {
+    signingFile.withInputStream { signing.load(it) }
+}
 
 android {
     defaultConfig {
-        applicationId "me.efesser.flauncher"
+        applicationId "com.marcusrosado.bandittvlauncher"
         compileSdk 35
         minSdk 21
         targetSdk 35
@@ -57,10 +59,12 @@ android {
     signingConfigs {
         debug {}
         release {
-            storeFile file("upload-keystore.jks")
-            storePassword "${secretProperties['signing_keystore_password']}"
-            keyAlias "${secretProperties['signing_key_alias']}"
-            keyPassword "${secretProperties['signing_key_password']}"
+            if (signingFile.exists()) {
+                storeFile new File(signingFile.parentFile, 'release.jks')
+                storePassword signing['password']
+                keyAlias 'release'
+                keyPassword signing['password']
+            }
         }
     }
 
@@ -72,7 +76,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            signingConfig signingFile.exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
 

@@ -94,6 +94,19 @@ public class NetworkEventStreamHandler implements EventChannel.StreamHandler
         }
 
         @Override
+        public void onAvailable(@NonNull Network network) {
+            // From Android 8 on, onCapabilitiesChanged always follows this call. Before that it only
+            // comes when something changes, which left a working connection shown as disconnected.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                NetworkCapabilities capabilities = _connectivityManager.getNetworkCapabilities(network);
+
+                if (capabilities != null) {
+                    onCapabilitiesChanged(network, capabilities);
+                }
+            }
+        }
+
+        @Override
         public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities networkCapabilities) {
             Map<String, Object> map = NetworkUtils.getNetworkCapabilitiesInformation(_context, networkCapabilities);
 

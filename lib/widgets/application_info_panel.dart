@@ -141,8 +141,8 @@ class ApplicationInfoPanel extends StatelessWidget
                          Navigator.of(context).pop(ApplicationInfoPanelResult.none);
                        },
                      ),
-                   const Divider(),
-                   TextButton(
+                   if (!application.isTvInput) const Divider(),
+                   if (!application.isTvInput) TextButton(
                      child: Row(
                        children: [
                          const Icon(Icons.info_outlined),
@@ -152,7 +152,7 @@ class ApplicationInfoPanel extends StatelessWidget
                      ),
                      onPressed: () => context.read<AppsService>().openAppInfo(application),
                    ),
-                   TextButton(
+                   if (!application.isTvInput) TextButton(
                      child: Row(
                        children: [
                          const Icon(Icons.delete_outlined),

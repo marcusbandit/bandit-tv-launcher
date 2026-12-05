@@ -5,18 +5,21 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/app_image.dart';
 import 'package:flauncher/widgets/menu_row.dart';
+import 'package:flauncher/widgets/wallpaper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
-/// Asks which streaming services to have on the home screen. Each tile turns on and off right away.
+/// Asks which streaming services to have on the home screen: first the ones that are on, below them
+/// the ones that are off. A tile turns on and off where it is, and only changes section the next time
+/// the screen opens.
 class ServicesScreen extends StatefulWidget
 {
   const ServicesScreen({super.key});
 
   static Future<void> show(BuildContext context) => showDialog(
       context: context,
-      barrierColor: Palette.ink,
+      useSafeArea: false,
       builder: (_) => const ServicesScreen()
   );
 
@@ -26,71 +29,108 @@ class ServicesScreen extends StatefulWidget
 
 class _ServicesScreenState extends State<ServicesScreen>
 {
-  late final List<App> _services = DefaultLayout.of(context.read<AppsService>().applications).services;
+  static const int _columns = 4;
+  static const double _gap = 14;
+
+  late final List<List<App>> _sections;
 
   /// The row each service was in when it was turned off
   final Map<String, Placement> _previous = {};
+
+  @override
+  void initState() {
+    super.initState();
+    AppsService service = context.read<AppsService>();
+    List<App> services = DefaultLayout.of(service.applications).services;
+    bool isOn(App app) => service.placementOf(app.packageName) != Placement.hidden;
+
+    _sections = [
+      services.where(isOn).toList(),
+      services.where((app) => !isOn(app)).toList(),
+    ].where((section) => section.isNotEmpty).toList();
+  }
+
+  void _toggle(AppsService service, App app) {
+    Placement placement = service.placementOf(app.packageName);
+    if (placement != Placement.hidden) {
+      _previous[app.packageName] = placement;
+    }
+    service.place(app.packageName,
+        placement == Placement.hidden ? _previous[app.packageName] ?? Placement.top : Placement.hidden);
+  }
 
   @override
   Widget build(BuildContext context) {
     AppLocalizations localizations = AppLocalizations.of(context)!;
 
     return Material(
-      type: MaterialType.transparency,
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                localizations.servicesTitle,
-                style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.white),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 28),
-              Consumer<AppsService>(
-                builder: (context, service, _) => SizedBox(
-                  width: 5 * _Service.width,
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (App app in _services)
-                        _Service(
-                          app: app,
-                          value: service.placementOf(app.packageName) != Placement.hidden,
-                          autofocus: app == _services.first,
-                          onChanged: (value) {
-                            if (!value) {
-                              _previous[app.packageName] = service.placementOf(app.packageName);
-                            }
-                            service.place(app.packageName,
-                                value ? _previous[app.packageName] ?? Placement.top : Placement.hidden);
-                          },
+      child: Stack(
+        children: [
+          const Wallpaper(),
+          Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: SizedBox(
+                width: _columns * _Service.width + (_columns - 1) * _gap,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      localizations.servicesTitle,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        shadows: [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2))],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Consumer<AppsService>(
+                      builder: (context, service, _) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (List<App> section in _sections)
+                            Padding(
+                              padding: EdgeInsets.only(top: section == _sections.first ? 0 : 40),
+                              child: Wrap(
+                                spacing: _gap,
+                                runSpacing: _gap,
+                                children: [
+                                  for (App app in section)
+                                    _Service(
+                                      app: app,
+                                      on: service.placementOf(app.packageName) != Placement.hidden,
+                                      autofocus: app == _sections.first.first,
+                                      onPressed: () => _toggle(service, app),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    Center(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+                          textStyle: Theme.of(context).textTheme.titleLarge,
+                        ).copyWith(
+                          backgroundColor: WidgetStateProperty.resolveWith(
+                              (states) => states.contains(WidgetState.focused) ? Colors.white : Palette.plum),
+                          foregroundColor: WidgetStateProperty.resolveWith(
+                              (states) => states.contains(WidgetState.focused) ? Palette.ink : Colors.white),
                         ),
-                    ],
-                  ),
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(localizations.introDone),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 28),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Palette.plum,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-                  textStyle: Theme.of(context).textTheme.titleLarge,
-                ).copyWith(
-                  backgroundColor: WidgetStateProperty.resolveWith(
-                      (states) => states.contains(WidgetState.focused) ? Colors.white : Palette.plum),
-                  foregroundColor: WidgetStateProperty.resolveWith(
-                      (states) => states.contains(WidgetState.focused) ? Palette.ink : Colors.white),
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(localizations.introDone),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -98,14 +138,14 @@ class _ServicesScreenState extends State<ServicesScreen>
 
 class _Service extends StatefulWidget
 {
-  static const double width = 172;
+  static const double width = 176;
 
   final App app;
-  final bool value;
+  final bool on;
   final bool autofocus;
-  final ValueChanged<bool> onChanged;
+  final VoidCallback onPressed;
 
-  const _Service({required this.app, required this.value, required this.autofocus, required this.onChanged});
+  const _Service({required this.app, required this.on, required this.autofocus, required this.onPressed});
 
   @override
   State<_Service> createState() => _ServiceState();
@@ -121,29 +161,35 @@ class _ServiceState extends State<_Service>
     onKeyEvent: ignoreHeldOk,
     child: Semantics(
       label: widget.app.name,
-      toggled: widget.value,
-      child: Material(
-        color: _focused ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          autofocus: widget.autofocus,
-          enableFeedback: context.select<SettingsService, bool>((settings) => settings.keySounds),
-          focusColor: Colors.transparent,
-          onFocusChange: (focused) => setState(() => _focused = focused),
-          onTap: () => widget.onChanged(!widget.value),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              children: [
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 150),
-                  opacity: widget.value ? 1 : 0.3,
-                  child: AppImage(widget.app, width: _Service.width - 16),
+      toggled: widget.on,
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOut,
+        scale: _focused ? 1.08 : 1,
+        child: Material(
+          borderRadius: BorderRadius.circular(8),
+          clipBehavior: Clip.antiAlias,
+          color: Colors.black,
+          elevation: _focused ? 16 : 0,
+          shadowColor: Colors.black,
+          child: InkWell(
+            autofocus: widget.autofocus,
+            enableFeedback: context.select<SettingsService, bool>((settings) => settings.keySounds),
+            focusColor: Colors.transparent,
+            onFocusChange: (focused) => setState(() => _focused = focused),
+            onTap: widget.onPressed,
+            child: Container(
+              foregroundDecoration: _focused
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white, width: 4))
+                  : null,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                foregroundDecoration: BoxDecoration(
+                  color: widget.on ? const Color(0x00000000) : const Color(0xA6000000),
                 ),
-                const SizedBox(height: 8),
-                Toggle(widget.value),
-              ],
+                child: AppImage(widget.app, width: _Service.width),
+              ),
             ),
           ),
         ),

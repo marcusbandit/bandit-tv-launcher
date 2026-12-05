@@ -22,13 +22,13 @@ import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/update_service.dart';
-import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/apps_grid.dart';
 import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/introduction.dart';
 import 'package:flauncher/widgets/settings_screen.dart';
 import 'package:flauncher/widgets/status_bar.dart';
 import 'package:flauncher/widgets/update_dialog.dart';
+import 'package:flauncher/widgets/wallpaper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -67,9 +67,7 @@ class FLauncher extends StatelessWidget {
     policy: RowByRowTraversalPolicy(),
     child: Stack(
       children: [
-        Consumer<WallpaperService>(
-          builder: (_, wallpaperService, __) => _wallpaper(context, wallpaperService)
-        ),
+        const Wallpaper(),
         Scaffold(
           backgroundColor: Colors.transparent,
           body: Column(
@@ -134,22 +132,6 @@ class FLauncher extends StatelessWidget {
       );
     }).toList(),
   );
-
-  Widget _wallpaper(BuildContext context, WallpaperService wallpaperService) {
-    if (wallpaperService.wallpaper != null) {
-      final physicalSize = MediaQuery.sizeOf(context);
-      return Image(
-        image: wallpaperService.wallpaper!,
-        key: const Key("background"),
-        fit: BoxFit.cover,
-        height: physicalSize.height,
-        width: physicalSize.width
-      );
-    }
-    else {
-      return Container(key: const Key("background"), decoration: BoxDecoration(gradient: wallpaperService.gradient.gradient));
-    }
-  }
 
   Widget _emptyState(BuildContext context) {
     AppLocalizations localizations = AppLocalizations.of(context)!;

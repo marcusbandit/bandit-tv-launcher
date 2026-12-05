@@ -34,6 +34,9 @@ class App
   /// A device on an HDMI port rather than an installed app. Matches TvInputs.java.
   bool get isTvInput => packageName.startsWith("tvinput:");
 
+  /// Artwork the launcher brings itself, since a device on an HDMI port has none.
+  String? get artwork => isTvInput && name.toLowerCase().contains("yousee") ? "assets/yousee.png" : null;
+
   Map<int, int> categoryOrders;
 
   String? action;

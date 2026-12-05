@@ -112,6 +112,13 @@ void main() {
     expect(layout(service).first.$2, [box, netflix, youtube]);
   });
 
+  test("placing an app twice at once gives it one tile", () async {
+    final service = await start(FakeChannel([netflix, other]), open());
+    await Future.wait([service.place(other, Placement.top), service.place(other, Placement.top)]);
+
+    expect(layout(service).first.$2, [netflix, other]);
+  });
+
   test("adding an app keeps the order the others were moved into", () async {
     final service = await start(FakeChannel([netflix, youtube, box, other]), open());
     final top = service.launcherSections.first as Category;

@@ -16,6 +16,9 @@ class DefaultLayout
     "com.viaplay.android",
     "com.google.android.youtube.tv",
     "com.amazon.amazonvideo.livingroom",
+    "com.skyshowtime.skyshowtime.google",
+    "com.apple.atve.androidtv.appletv",
+    "com.apple.atve.sony.appletv",
   ];
 
   static const List<String> _more = [
@@ -27,6 +30,9 @@ class DefaultLayout
 
   final List<App> main;
   final List<App> more;
+
+  /// The large tiles that are streaming services, so not a game console on an HDMI port.
+  List<App> get services => main.where((app) => !app.isTvInput || app.artwork != null).toList();
 
   DefaultLayout._(this.main, this.more);
 

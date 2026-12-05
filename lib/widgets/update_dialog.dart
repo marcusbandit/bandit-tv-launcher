@@ -49,7 +49,7 @@ class UpdateDialog extends StatelessWidget
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: const Color(0xFF334249), borderRadius: BorderRadius.circular(12)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -103,6 +103,6 @@ class UpdateDialog extends StatelessWidget
       border: Border.all(color: target ? Palette.pink : Colors.transparent, width: 3),
     ),
     child: Text(label.toUpperCase(),
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFF00796B))),
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFF26A69A))),
   );
 }

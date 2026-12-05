@@ -31,5 +31,10 @@
     },
     "tvSettings": "TV-indstillinger",
     "uninstall": "Afinstaller",
+    "updateHow": "På næste skærm: tryk til højre og så OK",
+    "updateInstall": "Opdater",
+    "updateInstaller": "Installer",
+    "updateLater": "Senere",
+    "updateReady": "Opdatering klar",
     "wallpaper": "Baggrund"
 }

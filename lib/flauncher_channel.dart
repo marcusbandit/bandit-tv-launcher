@@ -54,6 +54,8 @@ class FLauncherChannel {
 
   Future<void> launchApp(String packageName) async => await _methodChannel.invokeMethod('launchApp', packageName);
 
+  Future<void> installUpdate(String path) async => await _methodChannel.invokeMethod('installUpdate', path);
+
   Future<void> openSettings() async => await _methodChannel.invokeMethod('openSettings');
 
   Future<void> openAppInfo(String packageName) async => await _methodChannel.invokeMethod('openAppInfo', packageName);

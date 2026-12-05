@@ -21,12 +21,14 @@ import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
+import 'package:flauncher/providers/update_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/apps_grid.dart';
 import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/introduction.dart';
 import 'package:flauncher/widgets/settings_screen.dart';
 import 'package:flauncher/widgets/status_bar.dart';
+import 'package:flauncher/widgets/update_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -83,6 +85,8 @@ class FLauncher extends StatelessWidget {
                       }
 
                       Introduction.showOnce(context);
+                      context.watch<UpdateService>();
+                      UpdateDialog.offer(context);
                       return SingleChildScrollView(child: _sections(appsService.launcherSections));
                     }
                   )

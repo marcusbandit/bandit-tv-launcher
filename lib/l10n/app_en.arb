@@ -30,5 +30,10 @@
     },
     "tvSettings": "TV settings",
     "uninstall": "Uninstall",
+    "updateHow": "On the next screen, press right, then OK",
+    "updateInstall": "Update",
+    "updateInstaller": "Install",
+    "updateLater": "Later",
+    "updateReady": "Update ready",
     "wallpaper": "Background"
 }

@@ -20,6 +20,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _introductionSeenKey = "introduction_seen";
+const _servicesAskedKey = "services_question_seen";
 const _gradientUuidKey = "gradient_uuid";
 const _updateOfferedAtKey = "update_offered_at";
 const _keySoundsKey = "app_key_click_enabled";
@@ -33,6 +34,8 @@ class SettingsService extends ChangeNotifier
   SettingsService(this._sharedPreferences);
 
   bool get introductionSeen => _sharedPreferences.getBool(_introductionSeenKey) ?? false;
+
+  bool get servicesAsked => _sharedPreferences.getBool(_servicesAskedKey) ?? false;
 
   bool get keySounds => _sharedPreferences.getBool(_keySoundsKey) ?? true;
 
@@ -49,6 +52,8 @@ class SettingsService extends ChangeNotifier
       _sharedPreferences.setInt(_updateOfferedAtKey, time.millisecondsSinceEpoch);
 
   Future<void> setIntroductionSeen() => _set(_introductionSeenKey, true);
+
+  Future<void> setServicesAsked() => _set(_servicesAskedKey, true);
 
   Future<void> setKeySounds(bool value) => _set(_keySoundsKey, value);
 

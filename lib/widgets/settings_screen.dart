@@ -9,6 +9,7 @@ import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/app_image.dart';
 import 'package:flauncher/widgets/introduction.dart';
 import 'package:flauncher/widgets/menu_row.dart';
+import 'package:flauncher/widgets/services_screen.dart';
 import 'package:flauncher/widgets/update_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -45,7 +46,7 @@ class SettingsScreen extends StatefulWidget
 class _SettingsScreenState extends State<SettingsScreen>
 {
   _Page _page = _Page.menu;
-  _Page _cameFrom = _Page.apps;
+  _Page _cameFrom = _Page.menu;
 
   void _go(_Page page) => setState(() {
     _cameFrom = _page;
@@ -119,6 +120,12 @@ class _SettingsScreenState extends State<SettingsScreen>
               label: localizations.updateReady,
               onPressed: () => UpdateDialog.show(context),
             ),
+          MenuRow(
+            autofocus: _cameFrom == _Page.menu,
+            leading: const Icon(Icons.subscriptions_outlined),
+            label: localizations.services,
+            onPressed: () => ServicesScreen.show(context),
+          ),
           MenuRow(
             autofocus: _cameFrom == _Page.apps,
             leading: const Icon(Icons.apps),

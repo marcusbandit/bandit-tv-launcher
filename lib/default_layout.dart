@@ -16,6 +16,8 @@ class DefaultLayout
     "com.viaplay.android",
     "com.google.android.youtube.tv",
     "com.amazon.amazonvideo.livingroom",
+    "com.skyshowtime.skyshowtime.google",
+    "com.apple.atve.androidtv.appletv",
   ];
 
   static const List<String> _more = [

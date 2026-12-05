@@ -3,13 +3,15 @@ import 'package:flauncher/models/category.dart';
 import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/services_screen.dart';
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 /// Two screens shown the first time the launcher opens, and again from the settings. Back steps
-/// to the previous screen and leaves from the first one.
+/// to the previous screen and leaves from the first one. The first time, the question about
+/// streaming services follows.
 class Introduction extends StatefulWidget
 {
   static bool _scheduled = false;
@@ -17,15 +19,21 @@ class Introduction extends StatefulWidget
   const Introduction({super.key});
 
   static void showOnce(BuildContext context) {
-    if (_scheduled || context.read<SettingsService>().introductionSeen) {
+    SettingsService settings = context.read<SettingsService>();
+    if (_scheduled || (settings.introductionSeen && settings.servicesAsked)) {
       return;
     }
 
     _scheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      SettingsService settings = context.read<SettingsService>();
-      await show(context);
-      await settings.setIntroductionSeen();
+      if (!settings.introductionSeen) {
+        await show(context);
+        await settings.setIntroductionSeen();
+      }
+      if (context.mounted) {
+        await ServicesScreen.show(context);
+        await settings.setServicesAsked();
+      }
     });
   }
 

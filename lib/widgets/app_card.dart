@@ -165,6 +165,9 @@ class _AppCardState extends State<AppCard> {
   {
     App app = widget.application;
 
+    if (app.artwork != null) {
+      return Ink.image(image: AssetImage(app.artwork!), fit: BoxFit.cover);
+    }
     if (app.isTvInput) {
       return _labelTile(Axis.horizontal, Icons.live_tv, app.name);
     }

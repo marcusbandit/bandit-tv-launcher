@@ -35,7 +35,7 @@ class MenuRow extends StatefulWidget {
     required this.label,
     required bool value,
     required ValueChanged<bool> onChanged,
-  })  : trailing = _Toggle(value),
+  })  : trailing = Toggle(value),
         autofocus = false,
         onPressed = (() => onChanged(!value));
 
@@ -89,10 +89,11 @@ class _MenuRowState extends State<MenuRow> {
   }
 }
 
-class _Toggle extends StatelessWidget {
+/// An on/off switch, drawn only: the row or tile around it is what gets pressed.
+class Toggle extends StatelessWidget {
   final bool value;
 
-  const _Toggle(this.value);
+  const Toggle(this.value, {super.key});
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(

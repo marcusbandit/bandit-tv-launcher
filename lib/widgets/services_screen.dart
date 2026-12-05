@@ -1,3 +1,4 @@
+import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/default_layout.dart';
 import 'package:flauncher/models/app.dart';
 import 'package:flauncher/palette.dart';
@@ -33,38 +34,48 @@ class _ServicesScreenState extends State<ServicesScreen>
   static const double _gap = 14;
 
   late final List<List<App>> _sections;
+  late final Set<App> _on;
 
   /// The row each service was in when it was turned off
-  final Map<String, Placement> _previous = {};
+  final Map<App, Placement> _previous = {};
 
   @override
   void initState() {
     super.initState();
     AppsService service = context.read<AppsService>();
     List<App> services = DefaultLayout.of(service.applications).services;
-    bool isOn(App app) => service.placementOf(app.packageName) != Placement.hidden;
+    _on = services.where((app) => service.placementOf(app.packageName) != Placement.hidden).toSet();
 
     _sections = [
-      services.where(isOn).toList(),
-      services.where((app) => !isOn(app)).toList(),
+      services.where(_on.contains).toList(),
+      services.where((app) => !_on.contains(app)).toList(),
     ].where((section) => section.isNotEmpty).toList();
   }
 
-  void _toggle(AppsService service, App app) {
-    Placement placement = service.placementOf(app.packageName);
-    if (placement != Placement.hidden) {
-      _previous[app.packageName] = placement;
+  void _toggle(App app) {
+    AppsService service = context.read<AppsService>();
+
+    if (_on.contains(app)) {
+      Placement placement = service.placementOf(app.packageName);
+      if (placement != Placement.hidden) {
+        _previous[app] = placement;
+      }
+      service.place(app.packageName, Placement.hidden);
+      setState(() => _on.remove(app));
     }
-    service.place(app.packageName,
-        placement == Placement.hidden ? _previous[app.packageName] ?? Placement.top : Placement.hidden);
+    else {
+      service.place(app.packageName, _previous[app] ?? Placement.top);
+      setState(() => _on.add(app));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     AppLocalizations localizations = AppLocalizations.of(context)!;
 
-    return Material(
-      child: Stack(
+    return FocusTraversalGroup(
+      policy: RowByRowTraversalPolicy(),
+      child: Material(child: Stack(
         children: [
           const Wallpaper(),
           Center(
@@ -85,33 +96,27 @@ class _ServicesScreenState extends State<ServicesScreen>
                       ),
                     ),
                     const SizedBox(height: 20),
-                    Consumer<AppsService>(
-                      builder: (context, service, _) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (List<App> section in _sections)
-                            Padding(
-                              padding: EdgeInsets.only(top: section == _sections.first ? 0 : 40),
-                              child: Wrap(
-                                spacing: _gap,
-                                runSpacing: _gap,
-                                children: [
-                                  for (App app in section)
-                                    _Service(
-                                      app: app,
-                                      on: service.placementOf(app.packageName) != Placement.hidden,
-                                      autofocus: app == _sections.first.first,
-                                      onPressed: () => _toggle(service, app),
-                                    ),
-                                ],
+                    for (List<App> section in _sections)
+                      Padding(
+                        padding: EdgeInsets.only(top: section == _sections.first ? 0 : 40),
+                        child: Wrap(
+                          spacing: _gap,
+                          runSpacing: _gap,
+                          children: [
+                            for (App app in section)
+                              _Service(
+                                app: app,
+                                on: _on.contains(app),
+                                autofocus: app == _sections.first.first,
+                                onPressed: () => _toggle(app),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 28),
                     Center(
-                      child: FilledButton(
+                      child: Builder(builder: (context) => FilledButton(
+                        onFocusChange: (focused) => focused ? _show(context) : null,
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
                           textStyle: Theme.of(context).textTheme.titleLarge,
@@ -123,7 +128,7 @@ class _ServicesScreenState extends State<ServicesScreen>
                         ),
                         onPressed: () => Navigator.of(context).pop(),
                         child: Text(localizations.introDone),
-                      ),
+                      )),
                     ),
                   ],
                 ),
@@ -131,10 +136,14 @@ class _ServicesScreenState extends State<ServicesScreen>
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }
+
+/// Scrolls the selected tile or button into view, when there are too many for one screen.
+void _show(BuildContext context) => Scrollable.ensureVisible(context,
+    alignment: 0.5, duration: const Duration(milliseconds: 100), curve: Curves.easeInOut);
 
 class _Service extends StatefulWidget
 {
@@ -176,7 +185,12 @@ class _ServiceState extends State<_Service>
             autofocus: widget.autofocus,
             enableFeedback: context.select<SettingsService, bool>((settings) => settings.keySounds),
             focusColor: Colors.transparent,
-            onFocusChange: (focused) => setState(() => _focused = focused),
+            onFocusChange: (focused) {
+              setState(() => _focused = focused);
+              if (focused) {
+                _show(context);
+              }
+            },
             onTap: widget.onPressed,
             child: Container(
               foregroundDecoration: _focused

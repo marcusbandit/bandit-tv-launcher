@@ -302,6 +302,7 @@ class _WallpaperState extends State<_Wallpaper>
                 _Swatch(
                   gradient: gradient.gradient,
                   selected: service.wallpaper == null && gradient == service.gradient,
+                  autofocus: gradient == (service.wallpaper == null ? service.gradient : FLauncherGradients.all.first),
                   onPressed: () => service.setGradient(gradient),
                 ),
             ],
@@ -327,9 +328,11 @@ class _Swatch extends StatefulWidget
 {
   final Gradient gradient;
   final bool selected;
+  final bool autofocus;
   final VoidCallback onPressed;
 
-  const _Swatch({required this.gradient, required this.selected, required this.onPressed});
+  const _Swatch(
+      {required this.gradient, required this.selected, required this.autofocus, required this.onPressed});
 
   @override
   State<_Swatch> createState() => _SwatchState();
@@ -349,7 +352,8 @@ class _SwatchState extends State<_Swatch>
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        autofocus: widget.selected,
+        enableFeedback: context.select<SettingsService, bool>((settings) => settings.keySounds),
+        autofocus: widget.autofocus,
         onFocusChange: (focused) => setState(() => _focused = focused),
         onTap: widget.onPressed,
         child: Ink(

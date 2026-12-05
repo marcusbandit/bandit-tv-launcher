@@ -61,6 +61,7 @@ class _SettingsButtonState extends State<_SettingsButton>
     shape: const CircleBorder(),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
+      enableFeedback: context.select<SettingsService, bool>((settings) => settings.keySounds),
       focusColor: Colors.transparent,
       onFocusChange: (focused) => setState(() => _focused = focused),
       onTap: () => SettingsScreen.open(context),

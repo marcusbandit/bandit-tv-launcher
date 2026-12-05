@@ -112,6 +112,16 @@ void main() {
     expect(layout(service).first.$2, [box, netflix, youtube]);
   });
 
+  test("adding an app keeps the order the others were moved into", () async {
+    final service = await start(FakeChannel([netflix, youtube, box, other]), open());
+    final top = service.launcherSections.first as Category;
+    service.reorderApplication(top, 2, 0);
+    await service.saveApplicationOrderInCategory(top);
+    await service.place(other, Placement.top);
+
+    expect(layout(service).first.$2, [youtube, box, netflix, other]);
+  });
+
   test("the network found at startup reaches the screen", () async {
     final service = NetworkService(FakeChannel());
     var notified = false;

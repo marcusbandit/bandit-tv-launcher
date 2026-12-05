@@ -106,7 +106,7 @@ class FLauncher extends StatelessWidget {
 
       Category category = section as Category;
       if (category.applications.isEmpty) {
-        return SizedBox.shrink(key: sectionKey);
+        return const SizedBox.shrink();
       }
 
       switch (category.type) {

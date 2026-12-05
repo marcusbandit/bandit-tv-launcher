@@ -22,6 +22,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+import 'package:flauncher/providers/apps_service.dart';
+import 'package:provider/provider.dart';
+
 import 'flauncher.dart';
 import 'palette.dart';
 
@@ -66,7 +69,18 @@ class FLauncherApp extends StatelessWidget
         scaffoldBackgroundColor: Palette.plum,
       ),
       // The home screen is the last stop for the Back button
-      home: const PopScope(canPop: false, child: FLauncher()),
+      home: Builder(
+        builder: (context) => PopScope(
+          canPop: false,
+          // Opened as an ordinary app, Back leaves it
+          onPopInvoked: (_) async {
+            if (!await context.read<AppsService>().isDefaultLauncher()) {
+              SystemNavigator.pop();
+            }
+          },
+          child: const FLauncher(),
+        ),
+      ),
     );
   }
 }

@@ -65,6 +65,11 @@ class AppsService extends ChangeNotifier
     if (_database.wasCreated) {
       await _initDefaultCategories();
     }
+    // The settings place apps in a top and a bottom row, so both have to exist
+    while (_launcherSections.whereType<Category>().length < 2) {
+      await addCategory("", type: _launcherSections.isEmpty ? CategoryType.grid : CategoryType.row,
+          columnsCount: DefaultLayout.columnsCount, shouldNotifyListeners: false);
+    }
 
     _fLauncherChannel.addAppsChangedListener((event) async {
       switch (event["action"]) {
@@ -273,14 +278,7 @@ class AppsService extends ChangeNotifier
   }
 
   void sortCategory(Category category) {
-    if (category.sort == CategorySort.alphabetical) {
-      category.applications.sortBy(
-              (application) => application.name);
-    }
-    else {
-      category.applications.sortBy<num>(
-              (application) => application.categoryOrders[category.id]!);
-    }
+    category.applications.sortBy<num>((application) => application.categoryOrders[category.id]!);
   }
 
   Future<Uint8List> getAppBanner(String packageName) {
@@ -306,6 +304,8 @@ class AppsService extends ChangeNotifier
   Future<void> openAppInfo(App app) => _fLauncherChannel.openAppInfo(app.packageName);
 
   Future<void> uninstallApp(App app) => _fLauncherChannel.uninstallApp(app.packageName);
+
+  Future<bool> isDefaultLauncher() => _fLauncherChannel.isDefaultLauncher();
 
   Future<void> openSettings() => _fLauncherChannel.openSettings();
 
@@ -352,6 +352,7 @@ class AppsService extends ChangeNotifier
     List<AppsCategoriesCompanion> orderedAppCategories = [];
 
     for (int i = 0; i < applications.length; ++i) {
+      applications[i].categoryOrders[categoryFound.id] = i;
       orderedAppCategories.add(AppsCategoriesCompanion(
         categoryId: Value(categoryFound.id),
         appPackageName: Value(applications[i].packageName),
@@ -424,7 +425,7 @@ class AppsService extends ChangeNotifier
   final Map<(String, Placement), int> _leftAt = {};
 
   Category get _top => _launcherSections.whereType<Category>().first;
-  Category get _bottom => _launcherSections.whereType<Category>().last;
+  Category get _bottom => _launcherSections.whereType<Category>().elementAt(1);
 
   Placement placementOf(String packageName) {
     bool isIn(Category category) => category.applications.any((app) => app.packageName == packageName);

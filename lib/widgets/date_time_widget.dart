@@ -20,6 +20,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 class DateTimeWidget extends StatefulWidget {
@@ -42,6 +43,7 @@ class _DateTimeWidgetState extends State<DateTimeWidget> {
   late DateFormat _dateFormat;
   late DateTime   _now;
   late Timer      _timer;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
@@ -49,11 +51,46 @@ class _DateTimeWidgetState extends State<DateTimeWidget> {
 
     _dateFormat = DateFormat(widget._dateTimeFormatString, Platform.localeName);
     _now = DateTime.now();
-    _timer = Timer.periodic(widget.updateInterval ?? const Duration(seconds: 1), (_) => _refreshTime());
+    _startTimer();
+    // After hours in standby the timer can stop for good, which left the clock showing an old time.
+    // Coming back to the front, or any press on the remote, restarts it if it has fallen behind.
+    _lifecycle = AppLifecycleListener(onResume: _restart, onShow: _restart);
+    HardwareKeyboard.instance.addHandler(_onKey);
+  }
+
+  Duration get _interval => widget.updateInterval ?? const Duration(seconds: 1);
+
+  bool _onKey(KeyEvent event) {
+    if (DateTime.now().difference(_now) > _interval * 3) {
+      _restart();
+    }
+    return false;
+  }
+
+  void _restart() {
+    _timer.cancel();
+    _refreshTime();
+    _startTimer();
   }
 
   @override
+  void didUpdateWidget(DateTimeWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget._dateTimeFormatString != widget._dateTimeFormatString) {
+      _dateFormat = DateFormat(widget._dateTimeFormatString, Platform.localeName);
+    }
+    if (oldWidget.updateInterval != widget.updateInterval) {
+      _timer.cancel();
+      _startTimer();
+    }
+  }
+
+  void _startTimer() => _timer = Timer.periodic(_interval, (_) => _refreshTime());
+
+  @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    _lifecycle.dispose();
     _timer.cancel();
     super.dispose();
   }
@@ -64,6 +101,9 @@ class _DateTimeWidgetState extends State<DateTimeWidget> {
   );
 
   void _refreshTime() {
+    if (!mounted) {
+      return;
+    }
     setState(() {
       _now = DateTime.now();
     });

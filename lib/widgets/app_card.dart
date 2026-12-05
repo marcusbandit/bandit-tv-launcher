@@ -20,16 +20,17 @@ import 'dart:async';
 
 import 'package:flauncher/app_image_type.dart';
 import 'package:flauncher/providers/apps_service.dart';
-import 'package:flauncher/providers/settings_service.dart';
-import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
+import 'package:flauncher/widgets/tile_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tuple/tuple.dart';
 
 import '../models/app.dart';
 import '../models/category.dart';
+import '../palette.dart';
 
 const _validationKeys = [LogicalKeyboardKey.select, LogicalKeyboardKey.enter, LogicalKeyboardKey.gameButtonA];
 
@@ -54,19 +55,10 @@ class AppCard extends StatefulWidget
   State<AppCard> createState() => _AppCardState();
 }
 
-class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
+class _AppCardState extends State<AppCard> {
   bool _moving = false;
 
   late Future<Tuple2<AppImageType, ImageProvider>> _appImageLoadFuture;
-  late final AnimationController _animation = AnimationController(
-    vsync: this,
-    lowerBound: 0,
-    upperBound: 255,
-    duration: const Duration(
-      milliseconds: 800,
-    ),
-  );
-
   @override
   void initState() {
     super.initState();
@@ -78,7 +70,6 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     FocusManager.instance.removeHighlightModeListener(_focusHighlightModeChanged);
-    _animation.dispose();
 
     super.dispose();
   }
@@ -136,30 +127,13 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                       child: Container(color: Colors.black),
                     ),
                   ),
-                  Selector<SettingsService, bool>(
-                    selector: (_, settingsService) => settingsService.appHighlightAnimationEnabled && shouldHighlight,
-                    builder: (context, highlight, _) {
-                      if (highlight) {
-                        _animation.repeat(reverse: true);
-                        return AnimatedBuilder(
-                          animation: _animation,
-                          builder: (context, child) => IgnorePointer(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: Colors.white.withAlpha(_animation.value.round()),
-                                  width: 3
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }
-
-                      _animation.stop();
-                      return const SizedBox();
-                    },
+                  if (shouldHighlight) IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.white, width: 4),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -192,7 +166,10 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
     App app = widget.application;
 
     if (app.isTvInput) {
-      return _tvInputImage(app);
+      return _labelTile(Axis.horizontal, Icons.live_tv, app.name);
+    }
+    if (app.packageName == "com.android.tv.settings") {
+      return _labelTile(Axis.vertical, Icons.tv, AppLocalizations.of(context)!.tvSettings);
     }
 
     return FutureBuilder(
@@ -253,23 +230,20 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
     );
   }
 
-  Widget _tvInputImage(App app) => Ink(
-    color: const Color(0xFF2B1B4D),
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Icon(Icons.live_tv, size: 36, color: Colors.white),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Text(
-            app.name,
-            style: Theme.of(context).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w600),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 2,
-          ),
-        ),
-      ],
+  Widget _labelTile(Axis direction, IconData icon, String label) => Ink(
+    color: Palette.plum,
+    padding: const EdgeInsets.all(12),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Flex(
+        direction: direction,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 36, color: Colors.white),
+          const SizedBox.square(dimension: 8),
+          Text(label, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: Colors.white)),
+        ],
+      ),
     ),
   );
 
@@ -311,14 +285,14 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
         alignment: alignment,
         child: Ink(
           decoration: ShapeDecoration(
-            color: Theme.of(context).primaryColor.withOpacity(0.8),
+            color: Colors.white,
             shape: CircleBorder()
           ),
           child: SizedBox(
             height: 36,
             width: 36,
             child: IconButton(
-              icon: Icon(icon, size: 24),
+              icon: Icon(icon, size: 24, color: Palette.ink),
               onPressed: onTap,
               padding: EdgeInsets.all(0)
             )
@@ -362,14 +336,14 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
   }
 
   Future<void> _showPanel(BuildContext context) async {
-    final result = await showDialog<ApplicationInfoPanelResult>(
+    final move = await showDialog<bool>(
       context: context,
-      builder: (context) => ApplicationInfoPanel(
+      builder: (context) => TileMenu(
         category: widget.category,
         application: widget.application,
       ),
     );
-    if (result == ApplicationInfoPanelResult.reorderApp) {
+    if (move ?? false) {
       setState(() => _moving = true);
     }
   }

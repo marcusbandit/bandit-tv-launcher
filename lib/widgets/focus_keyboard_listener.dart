@@ -21,6 +21,9 @@ import 'package:flutter/services.dart';
 
 const longPressableKeys = [LogicalKeyboardKey.select, LogicalKeyboardKey.enter, LogicalKeyboardKey.gameButtonA];
 
+/// KeyEvent.FLAG_LONG_PRESS
+const _flagLongPress = 0x80;
+
 class FocusKeyboardListener extends StatefulWidget {
   final WidgetBuilder builder;
   final KeyEventResult Function(LogicalKeyboardKey)? onPressed;
@@ -52,21 +55,25 @@ class _FocusKeyboardListenerState extends State<FocusKeyboardListener> {
   KeyEventResult _handleKey(BuildContext context, RawKeyEvent rawKeyEvent) {
     switch (rawKeyEvent.runtimeType) {
       case RawKeyDownEvent:
-        return _keyDownEvent(context, rawKeyEvent.logicalKey);
+        return _keyDownEvent(context, rawKeyEvent);
       case RawKeyUpEvent:
         return _keyUpEvent(context, rawKeyEvent.logicalKey);
     }
     return KeyEventResult.handled;
   }
 
-  KeyEventResult _keyDownEvent(BuildContext context, LogicalKeyboardKey key) {
+  KeyEventResult _keyDownEvent(BuildContext context, RawKeyEvent event) {
+    LogicalKeyboardKey key = event.logicalKey;
+    RawKeyEventData data = event.data;
+    bool held = data is RawKeyEventDataAndroid && data.flags & _flagLongPress != 0;
+
     if (!longPressableKeys.contains(key)) {
       return widget.onPressed?.call(key) ?? KeyEventResult.ignored;
     }
     if (_keyDownAt == null) {
       _keyDownAt = DateTime.now().millisecondsSinceEpoch;
       return KeyEventResult.handled;
-    } else if (_longPress()) {
+    } else if (held || _longPress()) {
       _keyDownAt = null;
       return widget.onLongPress?.call(key) ?? KeyEventResult.ignored;
     }

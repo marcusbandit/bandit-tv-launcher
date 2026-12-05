@@ -16,4 +16,4 @@ jobs:
       - run: sudo apt-get install -y libsqlite3-dev
       - run: flutter pub get
       - run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
-      - run: flutter test test/home_screen_test.dart
+      - run: flutter test

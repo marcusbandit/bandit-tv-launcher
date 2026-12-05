@@ -25,6 +25,13 @@ class FLauncherChannel {
   static const _appsEventChannel = EventChannel('me.efesser.flauncher/event_apps');
   static const _networkEventChannel = EventChannel('me.efesser.flauncher/event_network');
 
+  void addHomePressedListener(void Function() listener) =>
+      _methodChannel.setMethodCallHandler((call) async {
+        if (call.method == "homePressed") {
+          listener();
+        }
+      });
+
   Future<List<Map<dynamic, dynamic>>> getApplications() async {
     List<Map<dynamic, dynamic>>? applications = await _methodChannel.invokeListMethod("getApplications");
     return applications!;

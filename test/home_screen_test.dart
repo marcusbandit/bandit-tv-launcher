@@ -76,7 +76,7 @@ void main() {
     await start(FakeChannel([youtube, netflix, box]), open());
     final service = await start(FakeChannel([youtube]), open());
 
-    expect(layout(service).single.$2, [box, youtube]);
+    expect(layout(service).first.$2, [box, youtube]);
   });
 
   test("a newly installed app goes last among the large tiles", () async {
@@ -86,6 +86,40 @@ void main() {
     await Future.delayed(const Duration(milliseconds: 100));
 
     expect(layout(service).first.$2, [netflix, other]);
+  });
+
+  test("an app can be moved between the rows and off the home screen, and stays there", () async {
+    final channel = FakeChannel([netflix, youtube, guide, other]);
+    final service = await start(channel, open());
+    expect(service.applicationsByPlacement.map((app) => app.packageName), [netflix, youtube, guide, other]);
+    expect(service.placementOf(other), Placement.hidden);
+
+    await service.place(other, Placement.top);
+    await service.place(netflix, Placement.bottom);
+    await service.place(youtube, Placement.hidden);
+    expect(layout(service).map((section) => section.$2), [[other], [guide, netflix]]);
+
+    final again = await start(channel, open());
+    expect(layout(again).map((section) => section.$2), [[other], [guide, netflix]]);
+  });
+
+  test("an app cycled through every placement goes back to its spot", () async {
+    final service = await start(FakeChannel([netflix, youtube, box]), open());
+    for (final placement in [Placement.bottom, Placement.hidden, Placement.top]) {
+      await service.place(netflix, placement);
+    }
+
+    expect(layout(service).first.$2, [box, netflix, youtube]);
+  });
+
+  test("adding an app keeps the order the others were moved into", () async {
+    final service = await start(FakeChannel([netflix, youtube, box, other]), open());
+    final top = service.launcherSections.first as Category;
+    service.reorderApplication(top, 2, 0);
+    await service.saveApplicationOrderInCategory(top);
+    await service.place(other, Placement.top);
+
+    expect(layout(service).first.$2, [youtube, box, netflix, other]);
   });
 
   test("the network found at startup reaches the screen", () async {

@@ -16,8 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import 'package:flauncher/providers/apps_service.dart';
-import 'package:flauncher/providers/launcher_state.dart';
+import 'package:flauncher/flauncher_app.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -33,7 +32,7 @@ class SoundFeedbackDirectionalFocusAction extends DirectionalFocusAction {
     super.invoke(intent);
 
     SettingsService settingsService = context.read<SettingsService>();
-    if (settingsService.appKeyClickEnabled) {
+    if (settingsService.keySounds) {
       Feedback.forTap(context);
     } else {
       silentForTap(context);
@@ -53,20 +52,10 @@ class BackAction extends Action<BackIntent> {
 
   @override
   Future<void> invoke(BackIntent intent) async {
-    NavigatorState? navigator = Navigator.maybeOf(context);
-
-    if (navigator != null) {
-      navigator.maybePop();
-    }
-    else {
-      LauncherState state = context.read<LauncherState>();
-      state.handleBackNavigation(context);
-    }
+    FLauncherApp.navigatorKey.currentState?.maybePop();
   }
 }
 
 class BackIntent extends Intent {
   const BackIntent();
 }
-
-Future<bool> isDefaultLauncher(BuildContext context) async => await context.read<AppsService>().isDefaultLauncher();

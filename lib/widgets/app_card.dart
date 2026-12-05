@@ -100,7 +100,7 @@ class _AppCardState extends State<AppCard> {
                     autofocus: widget.autofocus,
                     focusColor: Colors.transparent,
                     // Named for screen readers, and for adbnav when testing over adb
-                    child: Semantics(label: widget.application.name, child: _appImage()),
+                    child: Semantics(label: widget.application.name, excludeSemantics: true, child: _appImage()),
                     onTap: () => _onPressed(context, LogicalKeyboardKey.enter),
                     onLongPress: () => _onLongPress(context, LogicalKeyboardKey.enter),
                     onFocusChange: (focused) {

@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import 'models/app.dart';
 
 /// What goes on the home screen the first time it opens: the box and the streaming apps as large
@@ -41,8 +43,10 @@ class DefaultLayout
 
   factory DefaultLayout.of(Iterable<App> applications) {
     List<App> available = applications.where((app) => app.available).toList();
-    if (available.any((app) => App.smartTube.contains(app.packageName))) {
-      available.removeWhere((app) => app.packageName == App.youTube);
+    // One YouTube tile: the first SmartTube that is installed, else YouTube itself
+    App? smartTube = available.firstWhereOrNull((app) => App.smartTube.contains(app.packageName));
+    if (smartTube != null) {
+      available.removeWhere((app) => app != smartTube && (app.packageName == App.youTube || App.smartTube.contains(app.packageName)));
     }
     List<App> pick(List<String> packageNames) => [
       for (String packageName in packageNames)

@@ -113,6 +113,8 @@ class _SettingsScreenState extends State<SettingsScreen>
         children: [
           if (context.watch<UpdateService>().isReady)
             MenuRow(
+              // Keeps the selection where it is when this row appears
+              key: const Key("update"),
               leading: const Icon(Icons.system_update_alt),
               label: localizations.updateReady,
               onPressed: () => UpdateDialog.show(context),

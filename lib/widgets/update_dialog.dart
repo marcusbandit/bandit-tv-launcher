@@ -7,7 +7,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 /// Offers a downloaded update. The TV then asks its own question with Cancel selected, so the dialog
-/// shows which way to go.
+/// pictures its buttons and the remote's keys that get past it.
 class UpdateDialog extends StatelessWidget
 {
   const UpdateDialog({super.key});
@@ -54,17 +54,16 @@ class UpdateDialog extends StatelessWidget
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _button(MaterialLocalizations.of(context).cancelButtonLabel, false),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Icon(Icons.arrow_forward, color: Palette.ink, size: 28),
-                    ),
+                    const SizedBox(width: 8),
+                    _key(const Icon(Icons.arrow_right, color: Colors.white, size: 32)),
+                    const SizedBox(width: 8),
                     _button(localizations.updateInstaller, true),
+                    const SizedBox(width: 8),
+                    _key(const Text("OK",
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white))),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(localizations.updateHow,
-                  textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, color: Colors.white)),
               const SizedBox(height: 20),
               MenuRow(
                 autofocus: true,
@@ -86,6 +85,15 @@ class UpdateDialog extends StatelessWidget
       ),
     );
   }
+
+  /// A key on the remote
+  Widget _key(Widget label) => Container(
+    width: 36,
+    height: 36,
+    alignment: Alignment.center,
+    decoration: const BoxDecoration(color: Palette.ink, shape: BoxShape.circle),
+    child: label,
+  );
 
   /// Drawn like the buttons in the TV's own question
   Widget _button(String label, bool target) => Container(

@@ -17,6 +17,7 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver
   static const String _latest = "https://api.github.com/repos/marcusbandit/bandit-tv-launcher/releases/latest";
   static const String _asset = "bandit-tv-launcher.apk";
   static const Duration _checkInterval = Duration(hours: 4);
+  static const Duration _stalled = Duration(minutes: 1);
   static const Duration _offerInterval = Duration(hours: 24);
 
   final FLauncherChannel _channel;
@@ -37,7 +38,19 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver
   bool get shouldOffer =>
       isReady && DateTime.now().difference(_settings.updateOfferedAt).abs() > _offerInterval;
 
-  Future<void> install() => _channel.installUpdate(_ready!.path);
+  Future<void> install() async {
+    File? update = _ready;
+    if (update != null && await update.exists()) {
+      await _channel.installUpdate(update.path);
+      return;
+    }
+
+    // Android cleared the cache, so download it again
+    _ready = null;
+    _checkedAt = null;
+    notifyListeners();
+    await _check();
+  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -57,25 +70,21 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver
     HttpClient? client;
     try {
       client = await _client();
-      Map<String, dynamic> release = jsonDecode(await utf8.decodeStream(await _get(client, _latest)));
+      Map<String, dynamic> release = jsonDecode(await utf8.decodeStream((await _get(client, _latest)).timeout(_stalled)));
       String version = (release["tag_name"] as String).replaceFirst("v", "");
       Directory directory = Directory("${(await getTemporaryDirectory()).path}/updates");
       File file = File("${directory.path}/$version.apk");
 
       if (!isNewer(version, (await PackageInfo.fromPlatform()).version)) {
-        if (await directory.exists()) {
-          await directory.delete(recursive: true);
-        }
+        await _discard(directory);
         return;
       }
 
       Map<String, dynamic> asset = (release["assets"] as List).firstWhere((asset) => asset["name"] == _asset);
       if (!await _matches(file, asset["digest"])) {
-        if (await directory.exists()) {
-          await directory.delete(recursive: true);
-        }
+        await _discard(directory);
         await directory.create(recursive: true);
-        await (await _get(client, asset["browser_download_url"])).pipe(file.openWrite());
+        await (await _get(client, asset["browser_download_url"])).timeout(_stalled).pipe(file.openWrite());
 
         if (!await _matches(file, asset["digest"])) {
           throw const HttpException("The download is damaged");
@@ -92,6 +101,16 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver
     }
     finally {
       client?.close();
+    }
+  }
+
+  Future<void> _discard(Directory directory) async {
+    if (_ready != null) {
+      _ready = null;
+      notifyListeners();
+    }
+    if (await directory.exists()) {
+      await directory.delete(recursive: true);
     }
   }
 

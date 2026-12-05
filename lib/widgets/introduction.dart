@@ -1,5 +1,6 @@
 import 'package:flauncher/models/app.dart';
 import 'package:flauncher/models/category.dart';
+import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter/foundation.dart' hide Category;
@@ -30,7 +31,7 @@ class Introduction extends StatefulWidget
 
   static Future<void> show(BuildContext context) => showDialog(
       context: context,
-      barrierColor: const Color(0xFF180F2B),
+      barrierColor: Palette.ink,
       builder: (_) => const Introduction()
   );
 
@@ -95,7 +96,7 @@ class _IntroductionState extends State<Introduction>
                 autofocus: true,
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF180F2B),
+                  foregroundColor: Palette.ink,
                   padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                   textStyle: Theme.of(context).textTheme.titleLarge,
                 ),

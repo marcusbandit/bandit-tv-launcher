@@ -40,6 +40,8 @@ Future<void> main() async {
 
   final sharedPreferences = await SharedPreferences.getInstance();
   final fLauncherChannel = FLauncherChannel();
+  fLauncherChannel.addHomePressedListener(
+      () => FLauncherApp.navigatorKey.currentState?.popUntil((route) => route.isFirst));
   final fLauncherDatabase = FLauncherDatabase(connect());
 
   runApp(MultiProvider(

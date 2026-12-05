@@ -56,11 +56,9 @@ class WallpaperService extends ChangeNotifier {
     }
   }
 
-  Future<void> pickWallpaper() async {
-    if (!await _fLauncherChannel.checkForGetContentAvailability()) {
-      throw NoFileExplorerException();
-    }
+  Future<bool> canPickWallpaper() => _fLauncherChannel.checkForGetContentAvailability();
 
+  Future<void> pickWallpaper() async {
     final imagePicker = ImagePicker();
     final pickedFile = await imagePicker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
@@ -76,10 +74,10 @@ class WallpaperService extends ChangeNotifier {
     if (await _wallpaperFile.exists()) {
       await _wallpaperFile.delete();
     }
+    _wallpaper = null;
 
     _settingsService.setGradientUuid(fLauncherGradient.uuid);
     notifyListeners();
   }
 }
 
-class NoFileExplorerException implements Exception {}

@@ -19,7 +19,6 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math';
-import 'dart:ui' show PlatformDispatcher;
 import 'package:collection/collection.dart' as collection;
 
 import 'package:drift/drift.dart';
@@ -33,6 +32,9 @@ import 'package:tuple/tuple.dart';
 import '../models/app.dart';
 import '../default_layout.dart';
 import '../models/category.dart';
+
+/// Where an app sits on the home screen.
+enum Placement { top, bottom, hidden }
 
 class AppsService extends ChangeNotifier
 {
@@ -170,12 +172,8 @@ class AppsService extends ChangeNotifier
     DefaultLayout layout = DefaultLayout.of(_applications.values);
 
     await _database.transaction(() async {
-      if (layout.main.isNotEmpty) {
-        await _addDefaultCategory(localizations.sectionMain, layout.main, CategoryType.grid);
-      }
-      if (layout.more.isNotEmpty) {
-        await _addDefaultCategory(localizations.sectionMore, layout.more, CategoryType.row);
-      }
+      await _addDefaultCategory(localizations.sectionMain, layout.main, CategoryType.grid);
+      await _addDefaultCategory(localizations.sectionMore, layout.more, CategoryType.row);
     });
   }
 
@@ -311,10 +309,6 @@ class AppsService extends ChangeNotifier
 
   Future<void> openSettings() => _fLauncherChannel.openSettings();
 
-  Future<bool> isDefaultLauncher() => _fLauncherChannel.isDefaultLauncher();
-
-  Future<void> startAmbientMode() => _fLauncherChannel.startAmbientMode();
-
   Future<void> addToCategory(App app, Category category, {bool shouldNotifyListeners = true}) async {
     int index = await _database.nextAppCategoryOrder(category.id) ?? 0;
     await _database.insertAppsCategories([
@@ -426,206 +420,55 @@ class AppsService extends ChangeNotifier
     return newCategoryId;
   }
 
-  Future<void> updateCategory(
-    int categoryId,
-    String name,
-    CategorySort sort,
-    CategoryType type,
-    int columnsCount,
-    int rowHeight, {
-    bool shouldNotifyListeners = true
-    }) async
-  {
-    Category? category = _categoriesById[categoryId];
-    assert(category != null);
+  /// Where an app was in a row it was taken out of, so it can go back to the same spot.
+  final Map<(String, Placement), int> _leftAt = {};
 
-    await _database.updateCategory(categoryId, CategoriesCompanion(
-      name: Value(name),
-      sort: Value(sort),
-      type: Value(type),
-      columnsCount: Value(columnsCount),
-      rowHeight: Value(rowHeight)
-    ));
+  Category get _top => _launcherSections.whereType<Category>().first;
+  Category get _bottom => _launcherSections.whereType<Category>().last;
 
-    CategorySort oldSort = category!.sort;
+  Placement placementOf(String packageName) {
+    bool isIn(Category category) => category.applications.any((app) => app.packageName == packageName);
 
-    category.name = name;
-    category.sort = sort;
-    category.type = type;
-    category.columnsCount = columnsCount;
-    category.rowHeight = rowHeight;
-
-    if (oldSort != sort) {
-      sortCategory(category);
-    }
-
-    if (shouldNotifyListeners) {
-      notifyListeners();
-    }
+    return isIn(_top) ? Placement.top : isIn(_bottom) ? Placement.bottom : Placement.hidden;
   }
 
-  Future<void> addSpacer(int height) async
-  {
-    int order = _nextSectionOrder();
-    int spacerId = await _database.insertSpacer(
-        LauncherSpacersCompanion.insert(height: height, order: order)
-    );
+  /// Everything that can be on the home screen: first what is there, in its order, then the rest by name.
+  List<App> get applicationsByPlacement {
+    List<App> shown = _launcherSections.whereType<Category>().expand((category) => category.applications).toList();
 
-    _launcherSections.add(LauncherSpacer(
-      id: spacerId,
-      height: height,
-      order: order
-    ));
-
-    notifyListeners();
+    return [
+      ...shown,
+      ...applications.where((app) => app.available && !shown.contains(app)).sorted((a, b) =>
+          a.sideloaded == b.sideloaded ? a.name.toLowerCase().compareTo(b.name.toLowerCase()) : a.sideloaded ? 1 : -1)
+    ];
   }
 
-  Future<void> updateSpacerHeight(LauncherSpacer spacer, int height) async
-  {
-    await _database.updateSpacer(spacer.id, LauncherSpacersCompanion(
-      height: Value(height)
-    ));
+  Future<void> place(String packageName, Placement placement) async {
+    App application = _applications[packageName]!;
+    Placement previous = placementOf(packageName);
 
-    spacer.height = height;
-    notifyListeners();
-  }
-
-  Future<void> renameCategory(Category category, String categoryName) async {
-    await _database.updateCategory(category.id, CategoriesCompanion(name: Value(categoryName)));
-
-    if (_categoriesById.containsKey(category.id)) {
-      Category categoryFound = _categoriesById[category.id]!;
-      categoryFound.name = categoryName;
-      notifyListeners();
+    if (previous != Placement.hidden) {
+      Category from = previous == Placement.top ? _top : _bottom;
+      _leftAt[(packageName, previous)] = from.applications.indexWhere((app) => app.packageName == packageName);
     }
-  }
-
-  Future<void> deleteSection(int index) async
-  {
-    assert(index < _launcherSections.length);
-
-    LauncherSection section = _launcherSections[index];
-    if (section is Category) {
-      await _database.deleteCategory(section.id);
-      _categoriesById.remove(section.id);
+    if (application.hidden) {
+      application.hidden = false;
+      await _database.updateApp(packageName, const AppsCompanion(hidden: Value(false)));
     }
-    else {
-      await _database.deleteSpacer(section.id);
-    }
-    
-    _launcherSections.removeAt(index);
-
-    notifyListeners();
-  }
-
-  Future<void> moveSection(int oldIndex, int newIndex) async {
-    List<LauncherSection> newSectionsList = List.of(_launcherSections);
-    LauncherSection sectionToMove = newSectionsList.removeAt(oldIndex);
-    newSectionsList.insert(newIndex, sectionToMove);
-
-    List<CategoriesCompanion> orderedCategories = [];
-    List<LauncherSpacersCompanion> orderedSpacers = [];
-    for (int i = 0; i < newSectionsList.length; ++i) {
-      LauncherSection section = newSectionsList[i];
-      section.order = i;
-
-      if (section is Category) {
-        orderedCategories.add(CategoriesCompanion(id: Value(section.id), order: Value(i)));
-      }
-      else {
-        orderedSpacers.add(LauncherSpacersCompanion(id: Value(section.id), order: Value(i)));
+    for (Category category in _categoriesById.values) {
+      if (application.categoryOrders.containsKey(category.id)) {
+        await removeFromCategory(application, category);
       }
     }
+    if (placement != Placement.hidden) {
+      Category to = placement == Placement.top ? _top : _bottom;
+      await addToCategory(application, to);
 
-    await Future.wait([
-      _database.updateCategories(orderedCategories),
-      _database.updateSpacers(orderedSpacers)
-    ]);
-
-    _launcherSections = newSectionsList;
-    notifyListeners();
-  }
-
-  Future<void> hideApplication(App application) async {
-    await _database.updateApp(application.packageName, const AppsCompanion(hidden: Value(true)));
-
-    if (_applications.containsKey(application.packageName)) {
-      App applicationFound = _applications[application.packageName]!;
-      applicationFound.hidden = true;
-
-      for (int categoryId in applicationFound.categoryOrders.keys) {
-        if (_categoriesById.containsKey(categoryId)) {
-          Category category = _categoriesById[categoryId]!;
-          category.applications.removeWhere((application0) => application0.packageName == application.packageName);
-        }
+      int? index = _leftAt[(packageName, placement)];
+      if (index != null && index < to.applications.length) {
+        reorderApplication(to, to.applications.length - 1, index);
+        await saveApplicationOrderInCategory(to);
       }
-
-      notifyListeners();
-    }
-  }
-
-  Future<void> showApplication(App application) async {
-    await _database.updateApp(application.packageName, const AppsCompanion(hidden: Value(false)));
-
-    if (_applications.containsKey(application.packageName)) {
-      App applicationFound = _applications[application.packageName]!;
-      applicationFound.hidden = false;
-
-      for (int categoryId in application.categoryOrders.keys) {
-        if (_categoriesById.containsKey(categoryId)) {
-          Category category = _categoriesById[categoryId]!;
-          category.applications.add(application);
-          sortCategory(category);
-        }
-      }
-
-      notifyListeners();
-    }
-  }
-
-  Future<void> setCategoryType(Category category, CategoryType type, {bool shouldNotifyListeners = true}) async {
-    await _database.updateCategory(category.id, CategoriesCompanion(type: Value(type)));
-
-    if (_categoriesById.containsKey(category.id)) {
-      Category categoryFound = _categoriesById[category.id]!;
-      categoryFound.type = type;
-
-      if (shouldNotifyListeners) {
-        notifyListeners();
-      }
-    }
-  }
-
-  Future<void> setCategorySort(Category category, CategorySort sort) async {
-    await _database.updateCategory(category.id, CategoriesCompanion(sort: Value(sort)));
-    if (_categoriesById.containsKey(category.id)) {
-      Category categoryFound = _categoriesById[category.id]!;
-      categoryFound.sort = sort;
-      sortCategory(categoryFound);
-
-      notifyListeners();
-    }
-
-  }
-
-  Future<void> setCategoryColumnsCount(Category category, int columnsCount) async {
-    await _database.updateCategory(category.id, CategoriesCompanion(columnsCount: Value(columnsCount)));
-
-    if (_categoriesById.containsKey(category.id)) {
-      Category categoryFound = _categoriesById[category.id]!;
-      categoryFound.columnsCount = columnsCount;
-
-      notifyListeners();
-    }
-  }
-
-  Future<void> setCategoryRowHeight(Category category, int rowHeight) async {
-    await _database.updateCategory(category.id, CategoriesCompanion(rowHeight: Value(rowHeight)));
-
-    if (_categoriesById.containsKey(category.id)) {
-      Category categoryFound = _categoriesById[category.id]!;
-      categoryFound.rowHeight = rowHeight;
-      notifyListeners();
     }
   }
 }

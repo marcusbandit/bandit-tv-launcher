@@ -42,6 +42,8 @@ import io.flutter.plugin.common.MethodChannel;
 import java.io.ByteArrayOutputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +60,18 @@ public class MainActivity extends FlutterActivity
     private final String APPS_EVENT_CHANNEL = "me.efesser.flauncher/event_apps";
     private final String NETWORK_EVENT_CHANNEL = "me.efesser.flauncher/event_network";
 
+    private MethodChannel _methodChannel;
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent)
+    {
+        super.onNewIntent(intent);
+
+        if (_methodChannel != null && intent.hasCategory(Intent.CATEGORY_HOME)) {
+            _methodChannel.invokeMethod("homePressed", null);
+        }
+    }
+
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine)
     {
@@ -65,7 +79,8 @@ public class MainActivity extends FlutterActivity
 
         BinaryMessenger messenger = flutterEngine.getDartExecutor().getBinaryMessenger();
 
-        new MethodChannel(messenger, METHOD_CHANNEL).setMethodCallHandler((call, result) -> {
+        _methodChannel = new MethodChannel(messenger, METHOD_CHANNEL);
+        _methodChannel.setMethodCallHandler((call, result) -> {
             switch (call.method)
             {
                 case "getApplications" -> result.success(getApplications());
@@ -272,8 +287,18 @@ public class MainActivity extends FlutterActivity
         Intent intent = new Intent(Intent.ACTION_MAIN)
                 .addCategory(category);
 
-        return getPackageManager()
-                .queryIntentActivities(intent, 0);
+        List<ResolveInfo> activities = new ArrayList<>();
+        Set<String> packageNames = new HashSet<>();
+        // The launcher does not list itself
+        packageNames.add(getPackageName());
+        for (ResolveInfo activity : getPackageManager().queryIntentActivities(intent, 0)) {
+            // An app with several entries is named after the first, the one its tile opens
+            if (packageNames.add(activity.activityInfo.packageName)) {
+                activities.add(activity);
+            }
+        }
+
+        return activities;
     }
 
     private Map<String, Serializable> buildAppMap(ActivityInfo activityInfo, boolean sideloaded, String action) {

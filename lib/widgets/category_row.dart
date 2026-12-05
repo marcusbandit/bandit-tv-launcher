@@ -18,13 +18,11 @@
 
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/app_card.dart';
-import 'package:flauncher/widgets/category_container_common.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/app.dart';
 import '../models/category.dart';
-import '../providers/settings_service.dart';
 
 class CategoryRow extends StatelessWidget
 {
@@ -39,58 +37,27 @@ class CategoryRow extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    Widget categoryContent;
-    if (applications.isEmpty) {
-      categoryContent = categoryContainerEmptyState(context);
-    }
-    else {
-      categoryContent = SizedBox(
-        height: category.rowHeight.toDouble(),
-        child: ListView.custom(
-          padding: const EdgeInsets.all(8),
-          scrollDirection: Axis.horizontal,
-          childrenDelegate: SliverChildBuilderDelegate(
-            childCount: applications.length,
-            findChildIndexCallback: _findChildIndex,
-            (context, index) => Padding(
-                key: Key(applications[index].packageName),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: AppCard(
-                  category: category,
-                  application: applications[index],
-                  autofocus: index == 0,
-                  onMove: (direction) => _onMove(context, direction, index),
-                  onMoveEnd: () => _onMoveEnd(context)
-                )
-            )
+    return SizedBox(
+      height: category.rowHeight.toDouble(),
+      child: ListView.custom(
+        padding: const EdgeInsets.all(8),
+        scrollDirection: Axis.horizontal,
+        childrenDelegate: SliverChildBuilderDelegate(
+          childCount: applications.length,
+          findChildIndexCallback: _findChildIndex,
+          (context, index) => Padding(
+              key: Key(applications[index].packageName),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: AppCard(
+                category: category,
+                application: applications[index],
+                autofocus: index == 0,
+                onMove: (direction) => _onMove(context, direction, index),
+                onMoveEnd: () => _onMoveEnd(context)
+              )
           )
         )
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Selector<SettingsService, bool>(
-          selector: (context, service) => service.showCategoryTitles,
-          builder: (context, showCategoriesTitle, _) {
-            if (showCategoriesTitle) {
-              return Padding(
-                padding: const EdgeInsets.only(left: 16, bottom: 8),
-                child: Text(category.name,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge!
-                      .copyWith(shadows: [const Shadow(color: Colors.black54, offset: Offset(1, 1), blurRadius: 8)])
-                ),
-              );
-            }
-
-            return SizedBox.shrink();
-          }
-        ),
-        categoryContent
-      ],
+      )
     );
   }
 

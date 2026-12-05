@@ -25,8 +25,6 @@ import 'package:provider/provider.dart';
 
 import '../models/app.dart';
 import '../models/category.dart';
-import '../providers/settings_service.dart';
-import 'category_container_common.dart';
 
 class AppsGrid extends StatelessWidget
 {
@@ -41,54 +39,23 @@ class AppsGrid extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    Widget categoryContent;
-    if (applications.isEmpty) {
-      categoryContent = categoryContainerEmptyState(context);
-    }
-    else {
-      categoryContent = GridView.custom(
-        primary: false,
-        shrinkWrap: true,
-        gridDelegate: _buildSliverGridDelegate(),
-        padding: EdgeInsets.all(16),
-        childrenDelegate: SliverChildBuilderDelegate(
-          childCount: applications.length,
-          findChildIndexCallback: _findChildIndex,
-          (context, index) => AppCard(
-              key: Key(applications[index].packageName),
-              category: category,
-              application: applications[index],
-              autofocus: index == 0,
-              onMove: (direction) => _onMove(context, direction, index),
-              onMoveEnd: () => _saveOrder(context)
-          )
+    return GridView.custom(
+      primary: false,
+      shrinkWrap: true,
+      gridDelegate: _buildSliverGridDelegate(),
+      padding: EdgeInsets.all(16),
+      childrenDelegate: SliverChildBuilderDelegate(
+        childCount: applications.length,
+        findChildIndexCallback: _findChildIndex,
+        (context, index) => AppCard(
+            key: Key(applications[index].packageName),
+            category: category,
+            application: applications[index],
+            autofocus: index == 0,
+            onMove: (direction) => _onMove(context, direction, index),
+            onMoveEnd: () => _saveOrder(context)
         )
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Selector<SettingsService, bool>(
-          selector: (context, service) => service.showCategoryTitles,
-          builder: (context, showCategoriesTitle, _) {
-            if (showCategoriesTitle) {
-              return Padding(
-                padding: const EdgeInsets.only(left: 16, bottom: 8),
-                child: Text(category.name,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge!
-                      .copyWith(shadows: [const Shadow(color: Colors.black54, offset: Offset(1, 1), blurRadius: 8)])
-                ),
-              );
-            }
-
-            return SizedBox.shrink();
-          }
-        ),
-        categoryContent
-      ],
+      )
     );
   }
 

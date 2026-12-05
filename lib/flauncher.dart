@@ -18,14 +18,15 @@
 
 
 import 'package:flauncher/custom_traversal_policy.dart';
+import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/apps_grid.dart';
 import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/introduction.dart';
-import 'package:flauncher/widgets/launcher_alternative_view.dart';
-import 'package:flauncher/widgets/focus_aware_app_bar.dart';
+import 'package:flauncher/widgets/settings_screen.dart';
+import 'package:flauncher/widgets/status_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -33,42 +34,62 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'models/category.dart';
 
 class FLauncher extends StatelessWidget {
-  const FLauncher();
+  const FLauncher({super.key});
 
   @override
-  Widget build(BuildContext context) => FocusTraversalGroup(
+  Widget build(BuildContext context) => Selector<LauncherState, bool>(
+    selector: (_, state) => state.settingsOpen,
+    builder: (context, settingsOpen, home) => TweenAnimationBuilder<double>(
+      tween: Tween(end: settingsOpen ? 1 : 0),
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+      builder: (context, aside, home) => ColoredBox(
+        color: Palette.plum,
+        child: Transform(
+          alignment: Alignment.centerLeft,
+          transform: Matrix4.translationValues(SettingsScreen.margin * aside, 0, 0)
+            ..scale(1 - (1 - SettingsScreen.homeScale) * aside),
+          child: ClipRRect(
+            clipBehavior: aside == 0 ? Clip.none : Clip.antiAlias,
+            borderRadius: BorderRadius.circular(32 * aside),
+            child: home,
+          ),
+        ),
+      ),
+      child: home,
+    ),
+    child: RepaintBoundary(child: _home(context)),
+  );
+
+  Widget _home(BuildContext context) => FocusTraversalGroup(
     policy: RowByRowTraversalPolicy(),
     child: Stack(
       children: [
         Consumer<WallpaperService>(
           builder: (_, wallpaperService, __) => _wallpaper(context, wallpaperService)
         ),
-        Consumer<LauncherState>(
-          builder: (_, state, child) => Visibility(
-            child: child!,
-            replacement: const Center(
-              child: AlternativeLauncherView()
-            ),
-            visible: state.launcherVisible
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Column(
+            children: [
+              const StatusBar(),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: Consumer<AppsService>(
+                    builder: (context, appsService, _) {
+                      if (!appsService.initialized) {
+                        return _emptyState(context);
+                      }
+
+                      Introduction.showOnce(context);
+                      return SingleChildScrollView(child: _sections(appsService.launcherSections));
+                    }
+                  )
+                ),
+              ),
+            ],
           ),
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
-            appBar: FocusAwareAppBar(),
-            body: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Consumer<AppsService>(
-                builder: (context, appsService, _) {
-                  if (appsService.initialized) {
-                    Introduction.showOnce(context);
-                    return SingleChildScrollView(child: _sections(appsService.launcherSections));
-                  }
-                  else {
-                    return _emptyState(context);
-                  }
-                }
-              )
-            )
-          )
         )
       ]
     )
@@ -84,6 +105,10 @@ class FLauncher extends StatelessWidget {
       }
 
       Category category = section as Category;
+      if (category.applications.isEmpty) {
+        return SizedBox.shrink(key: sectionKey);
+      }
+
       switch (category.type) {
         case CategoryType.row:
           categoryWidget = CategoryRow(

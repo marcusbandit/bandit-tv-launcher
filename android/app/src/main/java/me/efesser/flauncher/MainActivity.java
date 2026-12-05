@@ -41,6 +41,7 @@ import io.flutter.plugin.common.MethodChannel;
 
 import java.io.ByteArrayOutputStream;
 import java.io.Serializable;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
@@ -94,6 +95,7 @@ public class MainActivity extends FlutterActivity
                 case "uninstallApp" -> result.success(uninstallApp(call.arguments()));
                 case "isDefaultLauncher" -> result.success(isDefaultLauncher());
                 case "checkForGetContentAvailability" -> result.success(checkForGetContentAvailability());
+                case "installUpdate" -> result.success(installUpdate(call.arguments()));
                 case "startAmbientMode" -> result.success(startAmbientMode());
                 case "getActiveNetworkInformation" -> result.success(getActiveNetworkInformation());
                 default -> throw new IllegalArgumentException();
@@ -340,6 +342,14 @@ public class MainActivity extends FlutterActivity
         }
 
         return tryStartActivity(intent);
+    }
+
+    private boolean installUpdate(String path) {
+        Uri update = UpdateFileProvider.getUriForFile(this, getPackageName() + ".updates", new File(path));
+
+        return tryStartActivity(new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(update, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
     private boolean openSettings() {

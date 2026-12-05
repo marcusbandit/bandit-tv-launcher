@@ -31,5 +31,9 @@
     },
     "tvSettings": "TV-indstillinger",
     "uninstall": "Afinstaller",
+    "updateInstall": "Opdater",
+    "updateInstaller": "Installer",
+    "updateLater": "Senere",
+    "updateReady": "Opdatering klar",
     "wallpaper": "Baggrund"
 }

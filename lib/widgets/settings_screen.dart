@@ -4,10 +4,12 @@ import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/providers/update_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/app_image.dart';
 import 'package:flauncher/widgets/introduction.dart';
 import 'package:flauncher/widgets/menu_row.dart';
+import 'package:flauncher/widgets/update_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -109,6 +111,14 @@ class _SettingsScreenState extends State<SettingsScreen>
     builder: (context, settings, _) => SingleChildScrollView(
       child: Column(
         children: [
+          if (context.watch<UpdateService>().isReady)
+            MenuRow(
+              // Keeps the selection where it is when this row appears
+              key: const Key("update"),
+              leading: const Icon(Icons.system_update_alt),
+              label: localizations.updateReady,
+              onPressed: () => UpdateDialog.show(context),
+            ),
           MenuRow(
             autofocus: _cameFrom == _Page.apps,
             leading: const Icon(Icons.apps),

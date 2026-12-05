@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const _introductionSeenKey = "introduction_seen";
 const _gradientUuidKey = "gradient_uuid";
+const _updateOfferedAtKey = "update_offered_at";
 const _keySoundsKey = "app_key_click_enabled";
 const _showDateKey = "show_date_in_status_bar";
 const _showClockKey = "show_time_in_status_bar";
@@ -40,6 +41,12 @@ class SettingsService extends ChangeNotifier
   bool get showClock => _sharedPreferences.getBool(_showClockKey) ?? true;
 
   String? get gradientUuid => _sharedPreferences.getString(_gradientUuidKey);
+
+  DateTime get updateOfferedAt =>
+      DateTime.fromMillisecondsSinceEpoch(_sharedPreferences.getInt(_updateOfferedAtKey) ?? 0);
+
+  Future<void> setUpdateOfferedAt(DateTime time) =>
+      _sharedPreferences.setInt(_updateOfferedAtKey, time.millisecondsSinceEpoch);
 
   Future<void> setIntroductionSeen() => _set(_introductionSeenKey, true);
 

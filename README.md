@@ -22,4 +22,5 @@ scripts/setup-local.sh   # once: makes the signing key
 adb connect <tv address>:5555
 scripts/run.sh           # build, install and open it on the TV
 scripts/shot.sh          # screenshot
+scripts/release.sh       # publish main; TVs download it and offer to install
 ```

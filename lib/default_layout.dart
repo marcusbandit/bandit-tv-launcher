@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import 'models/app.dart';
 
 /// What goes on the home screen the first time it opens: the box and the streaming apps as large
@@ -14,7 +16,9 @@ class DefaultLayout
     "dk.dr.tvplayer",
     "dk.tv2.tv2playtv",
     "com.viaplay.android",
-    "com.google.android.youtube.tv",
+    "org.smarttube.stable",
+    "org.smarttube.beta",
+    App.youTube,
     "com.amazon.amazonvideo.livingroom",
     "com.skyshowtime.skyshowtime.google",
     "com.apple.atve.androidtv.appletv",
@@ -25,6 +29,7 @@ class DefaultLayout
     "com.sony.dtv.tvx",
     "com.sony.dtv.osat.album",
     "com.sony.dtv.osat.video",
+    "com.phlox.tvwebbrowser",
     "com.android.tv.settings",
   ];
 
@@ -38,6 +43,11 @@ class DefaultLayout
 
   factory DefaultLayout.of(Iterable<App> applications) {
     List<App> available = applications.where((app) => app.available).toList();
+    // One YouTube tile: the first SmartTube that is installed, else YouTube itself
+    App? smartTube = available.firstWhereOrNull((app) => App.smartTube.contains(app.packageName));
+    if (smartTube != null) {
+      available.removeWhere((app) => app != smartTube && (app.packageName == App.youTube || App.smartTube.contains(app.packageName)));
+    }
     List<App> pick(List<String> packageNames) => [
       for (String packageName in packageNames)
         ...available.where((app) => app.packageName == packageName)

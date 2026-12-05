@@ -281,7 +281,14 @@ class AppsService extends ChangeNotifier
     category.applications.sortBy<num>((application) => application.categoryOrders[category.id]!);
   }
 
-  Future<Uint8List> getAppBanner(String packageName) {
+  /// SmartTube wears YouTube's banner, so the tile looks the way it always has.
+  Future<Uint8List> getAppBanner(String packageName) async {
+    if (App.smartTube.contains(packageName)) {
+      Uint8List youTube = await _fLauncherChannel.getApplicationBanner(App.youTube);
+      if (youTube.isNotEmpty) {
+        return youTube;
+      }
+    }
     return _fLauncherChannel.getApplicationBanner(packageName);
   }
 

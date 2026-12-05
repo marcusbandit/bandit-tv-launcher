@@ -23,6 +23,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/providers/daylight.dart';
 import 'package:provider/provider.dart';
 
 import 'flauncher.dart';
@@ -61,13 +62,9 @@ class FLauncherApp extends StatelessWidget
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       title: 'Bandit TV Launcher',
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: 'Rubik',
-        colorScheme: ColorScheme.fromSeed(
-            seedColor: Palette.plum, brightness: Brightness.dark, primary: Colors.white, surface: Palette.plum),
-        scaffoldBackgroundColor: Palette.plum,
-      ),
+      theme: Palette.day,
+      darkTheme: Palette.night,
+      themeMode: context.watch<Daylight>().isDay ? ThemeMode.light : ThemeMode.dark,
       // The home screen is the last stop for the Back button
       home: Builder(
         builder: (context) => PopScope(

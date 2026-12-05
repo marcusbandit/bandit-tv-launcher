@@ -1,3 +1,4 @@
+import 'package:flauncher/gradients.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -7,12 +8,18 @@ class Wallpaper extends StatelessWidget
 {
   const Wallpaper({super.key});
 
+  static FLauncherGradient _followingTheSun(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.light ? FLauncherGradients.africanField : FLauncherGradients.nightfall;
+
   @override
   Widget build(BuildContext context) => Consumer<WallpaperService>(
     builder: (context, service, _) => SizedBox.expand(
       child: service.wallpaper != null
           ? Image(image: service.wallpaper!, fit: BoxFit.cover)
-          : DecoratedBox(decoration: BoxDecoration(gradient: service.gradient.gradient)),
+          : AnimatedContainer(
+              duration: const Duration(seconds: 1),
+              decoration: BoxDecoration(gradient: (service.gradient ?? _followingTheSun(context)).gradient),
+            ),
     ),
   );
 }

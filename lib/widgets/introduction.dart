@@ -1,7 +1,6 @@
 import 'package:flauncher/default_layout.dart';
 import 'package:flauncher/models/app.dart';
 import 'package:flauncher/models/category.dart';
-import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/services_screen.dart';
@@ -40,7 +39,7 @@ class Introduction extends StatefulWidget
 
   static Future<void> show(BuildContext context) => showDialog(
       context: context,
-      barrierColor: Palette.ink,
+      barrierColor: Theme.of(context).colorScheme.surface,
       builder: (_) => const Introduction()
   );
 
@@ -82,7 +81,7 @@ class _IntroductionState extends State<Introduction>
             children: [
               Text(
                 first ? localizations.introTitleHome : localizations.introTitleHold,
-                style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.white),
+                style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Theme.of(context).colorScheme.onSurface),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 40),
@@ -104,8 +103,6 @@ class _IntroductionState extends State<Introduction>
                 key: ValueKey(_page),
                 autofocus: true,
                 style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Palette.ink,
                   padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                   textStyle: Theme.of(context).textTheme.titleLarge,
                 ),
@@ -151,6 +148,6 @@ class _Arrow extends StatelessWidget
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(color: Color(0xCC180F2B), shape: BoxShape.circle),
-    child: Icon(icon, size: 28),
+    child: Icon(icon, size: 28, color: Colors.white),
   );
 }

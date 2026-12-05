@@ -1,6 +1,7 @@
+import 'dart:io';
+
 import 'package:flauncher/gradients.dart';
 import 'package:flauncher/models/app.dart';
-import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -14,6 +15,7 @@ import 'package:flauncher/widgets/update_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 enum _Page { menu, apps, wallpaper, about }
@@ -85,7 +87,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         _Page.wallpaper => localizations.wallpaper,
                         _Page.about => localizations.aboutFlauncher,
                       },
-                      style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Colors.white),
+                      style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface),
                     ),
                   ),
                   Expanded(
@@ -188,8 +190,13 @@ class _About extends StatefulWidget
 
 class _AboutState extends State<_About>
 {
-  /// A personal note, kept out of the source and put in by scripts/build.sh
-  static const String _message = String.fromEnvironment("MESSAGE");
+  /// A personal note that lives only on this TV, as message.txt in the app's folder on its storage
+  final Future<String> _message = _readMessage();
+
+  static Future<String> _readMessage() async {
+    File file = File("${(await getExternalStorageDirectory())?.path}/message.txt");
+    return await file.exists() ? (await file.readAsString()).trim() : "";
+  }
 
   final Future<PackageInfo> _info = PackageInfo.fromPlatform();
 
@@ -205,10 +212,16 @@ class _AboutState extends State<_About>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (_message.isNotEmpty) ...const [
-                  Text(_message, style: TextStyle(fontSize: 24, height: 1.4, color: Colors.white)),
-                  SizedBox(height: 32),
-                ],
+                FutureBuilder<String>(
+                  future: _message,
+                  builder: (context, snapshot) => snapshot.data?.isNotEmpty ?? false
+                      ? Padding(
+                          padding: const EdgeInsets.only(bottom: 32),
+                          child: Text(snapshot.data!,
+                              style: TextStyle(fontSize: 24, height: 1.4, color: Theme.of(context).colorScheme.onSurface)),
+                        )
+                      : const SizedBox(),
+                ),
                 Row(
                   children: [
                     Image.asset("assets/logo.png", height: 72, cacheHeight: 144),
@@ -216,7 +229,7 @@ class _AboutState extends State<_About>
                     Expanded(
                       child: Text(
                         "${snapshot.data?.appName ?? ""} ${snapshot.data?.version ?? ""}",
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: Colors.white),
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface),
                       ),
                     ),
                   ],
@@ -224,7 +237,7 @@ class _AboutState extends State<_About>
                 const SizedBox(height: 20),
                 Text(
                   AppLocalizations.of(context)!.textAboutDialog("github.com/osrosal/flauncher"),
-                  style: const TextStyle(fontSize: 16, height: 1.4, color: Colors.white),
+                  style: TextStyle(fontSize: 16, height: 1.4, color: Theme.of(context).colorScheme.onSurface),
                 ),
               ],
             ),
@@ -322,11 +335,12 @@ class _WallpaperState extends State<_Wallpaper>
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             physics: const NeverScrollableScrollPhysics(),
             children: [
-              for (FLauncherGradient gradient in FLauncherGradients.all)
+              // The first one follows the sun
+              for (FLauncherGradient? gradient in [null, ...FLauncherGradients.all])
                 _Swatch(
-                  gradient: gradient.gradient,
+                  gradient: gradient?.gradient ?? FLauncherGradients.dayAndNight,
                   selected: service.wallpaper == null && gradient == service.gradient,
-                  autofocus: gradient == (service.wallpaper == null ? service.gradient : FLauncherGradients.all.first),
+                  autofocus: gradient == (service.wallpaper == null ? service.gradient : null),
                   onPressed: () => service.setGradient(gradient),
                 ),
             ],
@@ -370,7 +384,7 @@ class _SwatchState extends State<_Swatch>
   Widget build(BuildContext context) => Container(
     foregroundDecoration: BoxDecoration(
       borderRadius: BorderRadius.circular(12),
-      border: _focused ? Border.all(color: Colors.white, width: 4) : null,
+      border: _focused ? Border.all(color: Theme.of(context).colorScheme.primary, width: 4) : null,
     ),
     child: Material(
       borderRadius: BorderRadius.circular(12),
@@ -382,7 +396,8 @@ class _SwatchState extends State<_Swatch>
         onTap: widget.onPressed,
         child: Ink(
           decoration: BoxDecoration(gradient: widget.gradient),
-          child: widget.selected ? const Icon(Icons.check_circle, color: Palette.ink, size: 28) : null,
+          child: widget.selected ? const Icon(Icons.check_circle,
+                  color: Colors.white, size: 28, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]) : null,
         ),
       ),
     ),

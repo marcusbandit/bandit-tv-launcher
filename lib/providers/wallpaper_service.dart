@@ -36,10 +36,10 @@ class WallpaperService extends ChangeNotifier {
 
   ImageProvider?  get wallpaper     => _wallpaper;
 
-  FLauncherGradient get gradient => FLauncherGradients.all.firstWhere(
-        (gradient) => gradient.uuid == _settingsService.gradientUuid,
-        orElse: () => FLauncherGradients.africanField,
-      );
+  /// None while the background follows the sun
+  FLauncherGradient? get gradient => FLauncherGradients.all
+      .where((gradient) => gradient.uuid == _settingsService.gradientUuid)
+      .firstOrNull;
 
   WallpaperService(this._fLauncherChannel, this._settingsService) :
     _wallpaper = null
@@ -70,13 +70,13 @@ class WallpaperService extends ChangeNotifier {
     }
   }
 
-  Future<void> setGradient(FLauncherGradient fLauncherGradient) async {
+  Future<void> setGradient(FLauncherGradient? gradient) async {
     if (await _wallpaperFile.exists()) {
       await _wallpaperFile.delete();
     }
     _wallpaper = null;
 
-    _settingsService.setGradientUuid(fLauncherGradient.uuid);
+    _settingsService.setGradientUuid(gradient?.uuid ?? "");
     notifyListeners();
   }
 }

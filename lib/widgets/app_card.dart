@@ -123,7 +123,7 @@ class _AppCardState extends State<AppCard> {
                     child: AnimatedOpacity(
                       duration: const Duration(milliseconds: 200),
                       curve: Curves.easeInOut,
-                      opacity: shouldHighlight ? 0 : 0.10,
+                      opacity: shouldHighlight ? 0 : Theme.of(context).brightness == Brightness.dark ? 0.25 : 0.10,
                       child: Container(color: Colors.black),
                     ),
                   ),
@@ -234,7 +234,7 @@ class _AppCardState extends State<AppCard> {
   }
 
   Widget _labelTile(Axis direction, IconData icon, String label) => Ink(
-    color: Palette.plum,
+    color: Palette.violet,
     padding: const EdgeInsets.all(12),
     child: FittedBox(
       fit: BoxFit.scaleDown,

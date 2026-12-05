@@ -34,7 +34,7 @@ class UpdateDialog extends StatelessWidget
     AppLocalizations localizations = AppLocalizations.of(context)!;
 
     return Dialog(
-      backgroundColor: Palette.plum,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: SizedBox(
@@ -45,7 +45,7 @@ class UpdateDialog extends StatelessWidget
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(localizations.updateReady,
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Colors.white)),
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),

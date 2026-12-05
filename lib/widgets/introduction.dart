@@ -1,3 +1,4 @@
+import 'package:flauncher/default_layout.dart';
 import 'package:flauncher/models/app.dart';
 import 'package:flauncher/models/category.dart';
 import 'package:flauncher/palette.dart';
@@ -30,7 +31,7 @@ class Introduction extends StatefulWidget
         await show(context);
         await settings.setIntroductionSeen();
       }
-      if (context.mounted) {
+      if (context.mounted && DefaultLayout.of(context.read<AppsService>().applications).services.isNotEmpty) {
         await ServicesScreen.show(context);
         await settings.setServicesAsked();
       }

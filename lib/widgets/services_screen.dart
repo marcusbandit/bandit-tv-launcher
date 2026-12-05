@@ -26,7 +26,10 @@ class ServicesScreen extends StatefulWidget
 
 class _ServicesScreenState extends State<ServicesScreen>
 {
-  late final List<App> _services = DefaultLayout.of(context.read<AppsService>().applications).main;
+  late final List<App> _services = DefaultLayout.of(context.read<AppsService>().applications).services;
+
+  /// The row each service was in when it was turned off
+  final Map<String, Placement> _previous = {};
 
   @override
   Widget build(BuildContext context) {
@@ -57,8 +60,13 @@ class _ServicesScreenState extends State<ServicesScreen>
                           app: app,
                           value: service.placementOf(app.packageName) != Placement.hidden,
                           autofocus: app == _services.first,
-                          onChanged: (value) =>
-                              service.place(app.packageName, value ? Placement.top : Placement.hidden),
+                          onChanged: (value) {
+                            if (!value) {
+                              _previous[app.packageName] = service.placementOf(app.packageName);
+                            }
+                            service.place(app.packageName,
+                                value ? _previous[app.packageName] ?? Placement.top : Placement.hidden);
+                          },
                         ),
                     ],
                   ),
@@ -66,7 +74,6 @@ class _ServicesScreenState extends State<ServicesScreen>
               ),
               const SizedBox(height: 28),
               FilledButton(
-                autofocus: _services.isEmpty,
                 style: FilledButton.styleFrom(
                   backgroundColor: Palette.plum,
                   foregroundColor: Colors.white,

@@ -444,7 +444,13 @@ class AppsService extends ChangeNotifier
     ];
   }
 
-  Future<void> place(String packageName, Placement placement) async {
+  Future<void> _placing = Future.value();
+
+  /// One at a time, so pressing twice quickly cannot add an app twice.
+  Future<void> place(String packageName, Placement placement) =>
+      _placing = _placing.catchError((_) {}).then((_) => _place(packageName, placement));
+
+  Future<void> _place(String packageName, Placement placement) async {
     App application = _applications[packageName]!;
     Placement previous = placementOf(packageName);
 

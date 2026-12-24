@@ -96,6 +96,8 @@ public class MainActivity extends FlutterActivity
                 case "isDefaultLauncher" -> result.success(isDefaultLauncher());
                 case "checkForGetContentAvailability" -> result.success(checkForGetContentAvailability());
                 case "installUpdate" -> result.success(installUpdate(call.arguments()));
+                case "getFreeStorage" -> result.success(StorageUse.free(this));
+                case "getStorageUse" -> StorageUse.read(this, result);
                 case "startAmbientMode" -> result.success(startAmbientMode());
                 case "getActiveNetworkInformation" -> result.success(getActiveNetworkInformation());
                 default -> throw new IllegalArgumentException();

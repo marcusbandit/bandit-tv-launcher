@@ -12,6 +12,7 @@ import 'package:flauncher/widgets/app_image.dart';
 import 'package:flauncher/widgets/introduction.dart';
 import 'package:flauncher/widgets/menu_row.dart';
 import 'package:flauncher/widgets/services_screen.dart';
+import 'package:flauncher/widgets/storage_page.dart';
 import 'package:flauncher/widgets/update_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -19,7 +20,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
-enum _Page { menu, apps, wallpaper, about }
+enum _Page { menu, apps, storage, wallpaper, about }
 
 /// The right half of the screen while the home screen itself sits on the left, showing each change.
 class SettingsScreen extends StatefulWidget
@@ -85,6 +86,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                       switch (_page) {
                         _Page.menu => localizations.settings,
                         _Page.apps => localizations.applications,
+                        _Page.storage => localizations.storage,
                         _Page.wallpaper => localizations.wallpaper,
                         _Page.about => localizations.aboutFlauncher,
                       },
@@ -97,6 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                       child: switch (_page) {
                         _Page.menu => _menu(localizations),
                         _Page.apps => const _Apps(),
+                        _Page.storage => const StoragePage(),
                         _Page.wallpaper => const _Wallpaper(),
                         _Page.about => const _About(),
                       },
@@ -134,6 +137,13 @@ class _SettingsScreenState extends State<SettingsScreen>
             leading: const Icon(Icons.apps),
             label: localizations.applications,
             onPressed: () => _go(_Page.apps),
+          ),
+          MenuRow(
+            autofocus: _cameFrom == _Page.storage,
+            leading: const Icon(Icons.storage),
+            label: localizations.storage,
+            trailing: const FreeStorage(),
+            onPressed: () => _go(_Page.storage),
           ),
           MenuRow(
             autofocus: _cameFrom == _Page.wallpaper,

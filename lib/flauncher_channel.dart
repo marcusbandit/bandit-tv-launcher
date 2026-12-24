@@ -72,6 +72,10 @@ class FLauncherChannel {
     return map.cast<String, dynamic>();
   }
 
+  Future<String> getFreeStorage() async => await _methodChannel.invokeMethod("getFreeStorage");
+
+  Future<Map<dynamic, dynamic>> getStorageUse() async => await _methodChannel.invokeMethod("getStorageUse");
+
   Future<void> startAmbientMode() async => await _methodChannel.invokeMethod("startAmbientMode");
 
   void addAppsChangedListener(void Function(Map<String, dynamic>) listener) =>

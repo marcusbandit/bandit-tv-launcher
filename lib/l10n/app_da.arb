@@ -23,6 +23,18 @@
     "showClock": "Vis ur",
     "showDate": "Vis dato",
     "showIntroduction": "Vejledning",
+    "storage": "Lagerplads",
+    "storageApps": "Apps",
+    "storageAvailable": "Ledig",
+    "storageFree": "{size} ledig",
+    "@storageFree": {
+        "placeholders": {
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "storageOther": "Andet",
     "textAboutDialog": "Bandit TV Launcher er baseret på FLauncher, som er open source.\nKildekoden til FLauncher findes på {repoUrl}.",
     "@textAboutDialog": {
         "placeholders": {

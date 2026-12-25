@@ -24,6 +24,7 @@ import 'package:collection/collection.dart' as collection;
 import 'package:drift/drift.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
+import 'package:flauncher/models/storage_use.dart';
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -315,6 +316,11 @@ class AppsService extends ChangeNotifier
   Future<bool> isDefaultLauncher() => _fLauncherChannel.isDefaultLauncher();
 
   Future<void> openSettings() => _fLauncherChannel.openSettings();
+
+  Future<String> getFreeStorage() => _fLauncherChannel.getFreeStorage();
+
+  /// Sent several times as more is measured, and closed when all of it is.
+  Stream<StorageUse> storageUse() => _fLauncherChannel.storageUse().map(StorageUse.fromSystem);
 
   Future<void> addToCategory(App app, Category category, {bool shouldNotifyListeners = true}) async {
     int index = await _database.nextAppCategoryOrder(category.id) ?? 0;

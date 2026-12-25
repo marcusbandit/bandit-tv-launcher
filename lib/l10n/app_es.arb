@@ -7,6 +7,18 @@
     "picture": "Imagen",
     "reorder": "Reordenar",
     "settings": "Ajustes",
+    "storage": "Almacenamiento",
+    "storageApps": "Aplicaciones",
+    "storageAvailable": "Libre",
+    "storageFree": "{size} libres",
+    "@storageFree": {
+        "placeholders": {
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "storageOther": "Otros",
     "textAboutDialog": "FLauncher es un lanzador de aplicaciones alternativo de código abierto para Android TV.\nCódigo fuente disponible en {repoUrl}.",
     "@textAboutDialog": {
         "placeholders": {

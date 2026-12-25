@@ -22,6 +22,18 @@
     "showClock": "Show clock",
     "showDate": "Show date",
     "showIntroduction": "How it works",
+    "storage": "Storage",
+    "storageApps": "Apps",
+    "storageAvailable": "Free",
+    "storageFree": "{size} free",
+    "@storageFree": {
+        "placeholders": {
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "storageOther": "Other",
     "textAboutDialog": "Bandit TV Launcher is based on FLauncher, which is open source.\nFLauncher source code is available at {repoUrl}.",
     "@textAboutDialog": {
         "placeholders": {

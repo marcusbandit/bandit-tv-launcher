@@ -24,6 +24,7 @@ class FLauncherChannel {
   static const _methodChannel = MethodChannel('me.efesser.flauncher/method');
   static const _appsEventChannel = EventChannel('me.efesser.flauncher/event_apps');
   static const _networkEventChannel = EventChannel('me.efesser.flauncher/event_network');
+  static const _storageEventChannel = EventChannel('me.efesser.flauncher/event_storage');
 
   void addHomePressedListener(void Function() listener) =>
       _methodChannel.setMethodCallHandler((call) async {
@@ -74,7 +75,7 @@ class FLauncherChannel {
 
   Future<String> getFreeStorage() async => await _methodChannel.invokeMethod("getFreeStorage");
 
-  Future<Map<dynamic, dynamic>> getStorageUse() async => await _methodChannel.invokeMethod("getStorageUse");
+  Stream<Map<dynamic, dynamic>> storageUse() => _storageEventChannel.receiveBroadcastStream().cast();
 
   Future<void> startAmbientMode() async => await _methodChannel.invokeMethod("startAmbientMode");
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flauncher/models/storage_use.dart';
 import 'package:flauncher/palette.dart';
 import 'package:flauncher/providers/apps_service.dart';
@@ -42,6 +44,7 @@ class StoragePage extends StatefulWidget
 class _StoragePageState extends State<StoragePage>
 {
   StorageUse? _use;
+  StreamSubscription<StorageUse>? _reading;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -55,14 +58,24 @@ class _StoragePageState extends State<StoragePage>
   @override
   void dispose() {
     _lifecycle.dispose();
+    _reading?.cancel();
     super.dispose();
   }
 
-  Future<void> _read() async {
-    StorageUse use = await context.read<AppsService>().getStorageUse();
-    if (mounted) {
-      setState(() => _use = use);
-    }
+  void _read() {
+    _reading?.cancel();
+    // A list that is already there stays until the new one is complete, so no rows come and go
+    bool replacing = _use?.largest != null;
+    StorageUse? latest;
+    _reading = context.read<AppsService>().storageUse().listen(
+      (use) {
+        latest = use;
+        if (!replacing) {
+          setState(() => _use = use);
+        }
+      },
+      onDone: () => setState(() => _use = latest ?? _use),
+    );
   }
 
   @override
@@ -72,16 +85,16 @@ class _StoragePageState extends State<StoragePage>
     StorageUse? use = _use;
 
     if (use == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Text(localizations.loading, style: TextStyle(fontSize: 20, color: colors.onSurface)),
-      );
+      return const SizedBox();
     }
 
-    List<(String, StoragePart, Color)> parts = [
-      if (use.apps.bytes > 0) (localizations.storageApps, use.apps, Palette.pink),
-      (localizations.storageOther, use.other, colors.outline),
-      (localizations.storageAvailable, use.free, colors.onSurface.withOpacity(0.2)),
+    List<(String?, StoragePart, Color)> parts = [
+      if (use.apps != null) ...[
+        (localizations.storageApps, use.apps!, Palette.pink),
+        (localizations.storageOther, use.other!, colors.outline),
+      ] else
+        (null, use.used, colors.outline),
+      (localizations.storageAvailable, use.free, colors.onSurface.withOpacity(0.12)),
     ];
 
     return SingleChildScrollView(
@@ -107,28 +120,37 @@ class _StoragePageState extends State<StoragePage>
                   ),
                 ),
                 const SizedBox(height: 14),
-                Wrap(
-                  spacing: 20,
-                  runSpacing: 8,
-                  children: [
-                    for (final (label, part, color) in parts)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          DecoratedBox(
-                            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                            child: const SizedBox.square(dimension: 14),
-                          ),
-                          const SizedBox(width: 8),
-                          Text("$label ${part.size}", style: TextStyle(fontSize: 16, color: colors.onSurface)),
-                        ],
-                      ),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (label, part, color) in parts.where((part) => part.$1 != null))
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            DecoratedBox(
+                              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                              child: const SizedBox.square(dimension: 12),
+                            ),
+                            const SizedBox(width: 6),
+                            Text("$label ${part.size}", style: TextStyle(fontSize: 16, color: colors.onSurface)),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          for (final (index, (:app, :size)) in use.largest.indexed)
+          if (use.largest == null)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(localizations.loading, style: TextStyle(fontSize: 20, color: colors.onSurface)),
+            ),
+          for (final (index, (:app, :size)) in (use.largest ?? []).indexed)
             MenuRow(
               key: ValueKey(app.packageName),
               autofocus: index == 0,

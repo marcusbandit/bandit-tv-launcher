@@ -60,6 +60,7 @@ public class MainActivity extends FlutterActivity
     private final String METHOD_CHANNEL = "me.efesser.flauncher/method";
     private final String APPS_EVENT_CHANNEL = "me.efesser.flauncher/event_apps";
     private final String NETWORK_EVENT_CHANNEL = "me.efesser.flauncher/event_network";
+    private final String STORAGE_EVENT_CHANNEL = "me.efesser.flauncher/event_storage";
 
     private MethodChannel _methodChannel;
 
@@ -96,8 +97,7 @@ public class MainActivity extends FlutterActivity
                 case "isDefaultLauncher" -> result.success(isDefaultLauncher());
                 case "checkForGetContentAvailability" -> result.success(checkForGetContentAvailability());
                 case "installUpdate" -> result.success(installUpdate(call.arguments()));
-                case "getFreeStorage" -> result.success(StorageUse.free(this));
-                case "getStorageUse" -> StorageUse.read(this, result);
+                case "getFreeStorage" -> result.success(StorageEventStreamHandler.free(this));
                 case "startAmbientMode" -> result.success(startAmbientMode());
                 case "getActiveNetworkInformation" -> result.success(getActiveNetworkInformation());
                 default -> throw new IllegalArgumentException();
@@ -109,6 +109,9 @@ public class MainActivity extends FlutterActivity
 
         new EventChannel(messenger, NETWORK_EVENT_CHANNEL).setStreamHandler(
                 new NetworkEventStreamHandler(this));
+
+        new EventChannel(messenger, STORAGE_EVENT_CHANNEL).setStreamHandler(
+                new StorageEventStreamHandler(this));
     }
 
     private List<Map<String, Serializable>> getApplications() {

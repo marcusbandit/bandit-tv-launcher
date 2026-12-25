@@ -319,7 +319,8 @@ class AppsService extends ChangeNotifier
 
   Future<String> getFreeStorage() => _fLauncherChannel.getFreeStorage();
 
-  Future<StorageUse> getStorageUse() async => StorageUse.fromSystem(await _fLauncherChannel.getStorageUse());
+  /// Sent several times as more is measured, and closed when all of it is.
+  Stream<StorageUse> storageUse() => _fLauncherChannel.storageUse().map(StorageUse.fromSystem);
 
   Future<void> addToCategory(App app, Category category, {bool shouldNotifyListeners = true}) async {
     int index = await _database.nextAppCategoryOrder(category.id) ?? 0;

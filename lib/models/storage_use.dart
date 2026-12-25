@@ -25,6 +25,11 @@ class StorageUse
       size: app["size"] as String
     )).toList();
 
+  StorageUse._(this.used, this.free, this.apps, this.other, this.largest);
+
+  /// This free space, with the apps as they were measured before.
+  StorageUse withAppsOf(StorageUse before) => StorageUse._(used, free, before.apps, before.other, before.largest);
+
   static StoragePart? _part(Map<dynamic, dynamic>? part) =>
       part == null ? null : (bytes: part["bytes"], size: part["size"]);
 }

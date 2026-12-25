@@ -74,6 +74,10 @@ public class StorageEventStreamHandler implements EventChannel.StreamHandler
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             List<ApplicationInfo> installed = new ArrayList<>(), builtIn = new ArrayList<>();
             for (ApplicationInfo app : _context.getPackageManager().getInstalledApplications(0)) {
+                // On a USB drive that is used as internal storage, so it takes nothing from this one
+                if (app.sourceDir.startsWith("/mnt/expand/")) {
+                    continue;
+                }
                 (isInstalled(app) ? installed : builtIn).add(app);
             }
 

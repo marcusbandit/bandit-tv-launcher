@@ -27,9 +27,9 @@ class FakeAppsService extends Fake with ChangeNotifier implements AppsService
 
 Map<String, Object> part(int gigabytes) => {"bytes": gigabytes * 1000000000, "size": "$gigabytes GB"};
 
-StorageUse use([List<String>? apps]) => StorageUse.fromSystem({
+StorageUse use([List<String>? apps, int free = 5]) => StorageUse.fromSystem({
   "used": part(4),
-  "free": part(5),
+  "free": part(free),
   if (apps != null) ...{
     "apps": part(3),
     "other": part(1),
@@ -82,7 +82,12 @@ void main() {
     for (final state in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
       tester.binding.handleAppLifecycleStateChanged(state);
     }
-    service.measuring.add(use(["small"]));
+    service.measuring.add(use(null, 7));
+    await tester.pumpAndSettle();
+    expect(find.text("Free 7 GB"), findsOneWidget);
+    expect(find.text("big"), findsOneWidget);
+
+    service.measuring.add(use(["small"], 7));
     await tester.pumpAndSettle();
     expect(find.text("big"), findsOneWidget);
 
@@ -90,5 +95,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("big"), findsNothing);
     expect(find.text("small"), findsOneWidget);
+  });
+
+  testWidgets("the selected app stays in view when larger ones come in above it", (tester) async {
+    await open(tester);
+    service.measuring.add(use(["selected"]));
+    await tester.pumpAndSettle();
+    service.measuring.add(use([for (int i = 0; i < 19; i++) "larger$i", "selected"]));
+    await tester.pumpAndSettle();
+    expect(find.text("selected").hitTestable(), findsOneWidget);
+    expect(find.text("Free 5 GB").hitTestable(), findsOneWidget);
   });
 }
